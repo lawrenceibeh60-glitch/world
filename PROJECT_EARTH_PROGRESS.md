@@ -1,7 +1,7 @@
 # PROJECT EARTH — Progress Ledger
 
 Last updated: 2026-12-29
-Current release line: 0.3.1 — first custom material blocks
+Current release line: 0.3.1 — player-first foundation and first architectural materials
 Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
 ## Status definitions
@@ -28,28 +28,26 @@ Never promote a feature to a stronger status without evidence.
 | Bounded player-region tracking | IMPLEMENTED | Max 128 retained records |
 | Ambient citizen/NPC simulation | REMOVED | Runtime and persistence removed |
 | Six civilisation style definitions | IMPLEMENTED | Data-driven style registry |
-| Six original custom material textures | IMPLEMENTED | Original 32×32 PNG starter swatches |
-| Six Bedrock full-cube custom blocks | IMPLEMENTED | BP block definitions use stable geometry/material/item-visual components |
-| Custom block static validation | IMPLEMENTED | Identifier, component, terrain texture and PNG checks |
-| Custom block automated tests | IMPLEMENTED | Node tests; CI result pending |
+| Six original 64×64 material textures | IMPLEMENTED | Original pixel-art tiles; in-game seam and lighting review pending |
+| Six Bedrock full-cube custom blocks | IMPLEMENTED | Stable full-block geometry/material/item-visual definitions |
+| Six style-matched half-slab prototypes | IMPLEMENTED | Shared custom geometry, top/bottom placement trait, collision and selection boxes |
+| Custom block static validation | STATICALLY VALIDATED | PNG signature/dimensions, block JSON, geometry, traits, texture references and localization |
+| Automated validation and packaging | AUTOMATED TESTED | GitHub Actions run #59 passed |
+| .mcaddon artifact | GENERATED | Run #59 artifact uploaded; package not independently installed/inspected |
 | In-game custom block rendering | PENDING | Requires Minecraft runtime verification |
 | Android performance and visual inspection | PENDING | Not tested on device |
-| Reproducible .mcaddon packaging | PENDING | CI run for 0.3.1 required |
 
 ## Civilisation content programme
 
 | Feature | Status |
 |---|---|
-| Futuristic starter material | IMPLEMENTED | Composite panel swatch |
-| Medieval starter material | IMPLEMENTED | Dressed masonry swatch |
-| Floral starter material | IMPLEMENTED | Garden tile swatch |
-| Classical starter material | IMPLEMENTED | Marble swatch |
-| Coastal starter material | IMPLEMENTED | Marine timber swatch |
-| Industrial starter material | IMPLEMENTED | Steel panel swatch |
-| Detailed production texture catalogues | PLANNED | Starter swatches are not final material sets |
-| Custom stairs, slabs, trim and facade geometry | PLANNED |
+| Six distinct starter material identities | IMPLEMENTED |
+| Full cubes and matching half slabs | IMPLEMENTED |
+| Detailed expanded production texture catalogues | PLANNED |
+| Stairs, pillars, trim and façade geometry | PLANNED |
 | Doors, windows, furniture and street fixtures | PLANNED |
-| Reference buildings and interiors | PLANNED |
+| Six reference buildings and interiors | PLANNED |
+| Protected player-triggered building placement | PLANNED |
 | Player property and ownership | PLANNED |
 | Player-operated businesses and economy | PLANNED |
 | Player employment and trade | PLANNED |
@@ -60,14 +58,13 @@ Never promote a feature to a stronger status without evidence.
 
 ## Execution queue
 
-1. Verify 0.3.1 CI, package and inspect the .mcaddon.
-2. Install in Bedrock and inspect all six custom blocks on Android.
-3. Improve material texture families based on in-game screenshots and seam checks.
-4. Create tested custom geometry for architectural trim and façade modules.
-5. Produce one reference building per civilisation style.
-6. Implement protected, budgeted, player-triggered building placement.
-7. Implement server-authoritative player property, permissions and transactions.
-8. Expand roads, transport and public infrastructure.
+1. Install the current .mcaddon in Bedrock and inspect all six materials and twelve block entries on Android.
+2. Fix any import, rendering, collision, selection, inventory or chunk-reload issues found in runtime tests.
+3. Add tested pillars, beams, trim and façade modules using the same six style identities.
+4. Produce one detailed reference building per civilisation style.
+5. Implement protected, budgeted, player-triggered building placement.
+6. Implement server-authoritative player property, permissions and transactions.
+7. Expand roads, transport and public infrastructure.
 
 ## Non-negotiable engineering rules
 
