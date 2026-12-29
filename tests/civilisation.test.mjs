@@ -52,7 +52,7 @@ test("summary is derived from validated settlement data", () => {
 
 test("time cannot move backwards", () => {
   const settlement = createStarterSettlement();
-  advanceSettlement(settlement, 8, 0, 2000);
-  const result = advanceSettlement(settlement, 8, 0, 1000);
+  const first = advanceSettlement(settlement, 8, 0, 2000);
+  const result = advanceSettlement(first.settlement, 8, 0, 1000);
   assert.equal(result.ok, false);
 });
