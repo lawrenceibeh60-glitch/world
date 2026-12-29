@@ -1,28 +1,38 @@
 # PROJECT EARTH
-## The Living Civilisation — Sovereign Edition
+## Player-First Civilisation Platform
 
-PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilisation simulation and sovereign gameplay add-on.
+PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilisation add-on designed for multiplayer worlds and servers.
 
-> The master specification defines the full ambition; the progress ledger defines what is actually implemented and verified. Planned features must never be presented as complete.
+Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, citizen schedules, NPC wages or NPC social populations. Civilisation is driven by player-owned homes, businesses, communities, infrastructure, trade and governance.
 
-## Current milestone: 0.2.0 — First settlement simulation
+## Current milestone: 0.3.0 — Player-first foundation
 
-- Behavior Pack and Resource Pack manifests.
 - Stable Script API entry point using @minecraft/server 2.12.0.
-- Versioned world-state schema v2 with v1 migration.
-- Bounded region tracking and settlement persistence.
-- Crownfield: first data-driven settlement record with five building records, two road connections and four citizen records.
-- Citizen daily activity and destination simulation.
-- Small daily production/payroll ledger with bounded treasury and wallets.
+- Versioned world-state schema v3.
+- Migration from schema v1/v2 preserves region history and discards legacy settlement/citizen simulation data.
+- Bounded player-region tracking.
+- Existing sovereign ability prototype retained.
 - Automated validation and regression tests.
 - Deterministic .mcaddon packaging in CI.
 
-**Important boundary:** Crownfield is currently a data simulation. The buildings, roads and citizens are not yet physically placed/spawned in the Minecraft world. There is no pathfinding, traffic, inventory trading or full economy yet.
+The previous Crownfield citizen simulation has been removed from the runtime and persistence model. Physical cities, custom block families and the player economy are not yet implemented.
+
+## Civilisation styles
+
+The initial design families are:
+- Futuristic / advanced
+- Medieval / fortified
+- Floral / garden / tranquil
+- Classical / monumental
+- Coastal / maritime
+- Industrial / engineering
+
+Each style is intended to have its own architectural language, original block families, materials, public spaces, infrastructure and detailed reference buildings. These are planned content families, not completed assets.
 
 ## Target platform
 
-- Minecraft Bedrock Edition on Android.
-- Stable Script API only in the baseline.
+- Minecraft Bedrock Edition on Android, with multiplayer server support.
+- Stable Script API baseline.
 - No Java/Fabric/Forge code.
 - No mandatory network services or AI APIs.
 - No assumption that Java Distant Horizons or Java world-generation APIs exist on Bedrock.
@@ -36,7 +46,7 @@ npm test
 python3 tools/package_addon.py
 ```
 
-The validator checks repository JSON and pack structure. Automated tests exercise the data simulation and persistence logic. The packager creates Behavior Pack and Resource Pack .mcpack files and combines them into a .mcaddon. None of these tools emulates Minecraft or proves Android runtime compatibility.
+Automated tests do not emulate Minecraft or prove Android/dedicated-server runtime compatibility.
 
 ## Temporary prototype controls
 
@@ -48,4 +58,4 @@ These are temporary developer controls, not the final sovereign UI.
 
 ## Project status
 
-See PROJECT_EARTH_PROGRESS.md, docs/ARCHITECTURE.md, docs/CIVILISATION_SIMULATION.md and docs/ANDROID_TESTING.md.
+See PROJECT_EARTH_PROGRESS.md, docs/ARCHITECTURE.md, docs/CIVILISATION_FRAMEWORK.md and docs/ANDROID_TESTING.md.
