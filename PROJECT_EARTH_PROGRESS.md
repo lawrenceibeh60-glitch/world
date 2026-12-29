@@ -1,6 +1,6 @@
 # PROJECT EARTH — Progress Ledger
 
-Last updated: 2026-12-29
+Last updated: 2026-12-29 (CI run #33 passed)
 Current release line: 0.2.0 — first settlement simulation
 Target: Minecraft Bedrock Edition on Android
 
@@ -27,8 +27,8 @@ Never promote a feature to a stronger status without evidence.
 | Bounded region visit metadata | IMPLEMENTED | Max 128 retained records |
 | Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; in-game test pending |
 | Static repository validator | IMPLEMENTED | npm run validate |
-| Automated CI test workflow | IMPLEMENTED | npm test in GitHub Actions; run for this commit pending |
-| Deterministic .mcaddon packager | IMPLEMENTED | tools/package_addon.py; current artifact pending CI |
+| Automated CI test workflow | AUTOMATED TESTED | GitHub Actions run #33: 12 tests passed, 0 failed |
+| Reproducible .mcaddon packager | STATICALLY VALIDATED | GitHub Actions run #33 packaged and uploaded version 0.2.0; downloaded archive inspected |
 
 ## Phase 1 — Crownfield settlement slice
 
