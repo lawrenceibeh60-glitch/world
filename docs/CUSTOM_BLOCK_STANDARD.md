@@ -26,14 +26,14 @@ The current implementation uses opaque full cubes only. It does not depend on ex
 
 ## Texture standard
 
-- Starter texture dimensions: **64 × 64 pixels**.
-- PNG, RGB/RGBA or indexed PNG, lossless.
+- Starter texture dimensions: 32 × 32 pixels.
+- PNG, RGB/RGBA, lossless.
 - Pixel-art material language with controlled contrast and repeatable surface rhythm.
 - Texture filenames: `pe_<material>.png`.
 - Resource texture references omit the file extension and begin at `textures/blocks/`.
 - Keep textures tileable where possible; inspect seams in-game before declaring a texture production-ready.
 - Use opaque render method for fully opaque textures. Do not select blend/alpha modes without a matching alpha-channel and in-game test.
-- The six current textures are original first-pass material tiles. They establish distinct style cues and a shared 64px baseline; they are not the final high-detail catalogue.
+- The initial six textures are original first-pass material swatches, not the final high-detail catalogue.
 
 ## Initial block family
 
@@ -57,7 +57,7 @@ Before a block is called complete:
 6. The block is inspected beside its style-family neighbours for scale, contrast and visual cohesion.
 7. Multiplayer and Android performance are checked before adding large numbers of variants.
 
-Automated checks now verify PNG signatures, dimensions, and one-to-one block texture references. They cannot prove rendering, sound, collision or gameplay behaviour in Minecraft. Those remain runtime verification tasks.
+Automated checks cannot prove rendering, sound, collision or gameplay behaviour in Minecraft. Those remain runtime verification tasks.
 
 ## Deliberate limitations
 
