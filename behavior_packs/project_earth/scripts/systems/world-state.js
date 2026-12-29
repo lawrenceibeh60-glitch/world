@@ -1,27 +1,23 @@
-import { createStarterSettlement, validateSettlement } from "./civilisation.js";
-
 const PROPERTY_KEY = "earth:world_state";
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const MAX_VISITED_REGIONS = 128;
-const MAX_SETTLEMENTS = 16;
 const REGION_SIZE = 256;
 const MAX_SERIALIZED_STATE_BYTES = 28000;
 
 function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
-    projectVersion: "0.2.0",
+    projectVersion: "0.3.0",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     visitedRegions: {},
-    settlements: [createStarterSettlement()],
     metrics: { regionVisits: 0 }
   };
 }
 
 function sanitiseState(candidate) {
   if (!candidate || typeof candidate !== "object" ||
-      ![1, SCHEMA_VERSION].includes(candidate.schemaVersion)) {
+      ![1, 2, SCHEMA_VERSION].includes(candidate.schemaVersion)) {
     return createDefaultState();
   }
 
@@ -37,18 +33,6 @@ function sanitiseState(candidate) {
       }
     }
   }
-
-  const savedSettlements = Array.isArray(candidate.settlements) ? candidate.settlements : [];
-  const validSettlements = [];
-  const seenIds = new Set();
-  for (const rawSettlement of savedSettlements.slice(0, MAX_SETTLEMENTS)) {
-    const settlement = validateSettlement(rawSettlement);
-    if (settlement && !seenIds.has(settlement.id)) {
-      validSettlements.push(settlement);
-      seenIds.add(settlement.id);
-    }
-  }
-  state.settlements = validSettlements.length ? validSettlements : [createStarterSettlement()];
 
   const visits = candidate.metrics?.regionVisits;
   state.metrics.regionVisits = Number.isFinite(visits) ? Math.max(0, Math.floor(visits)) : 0;
