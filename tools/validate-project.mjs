@@ -1,4 +1,4 @@
-import { readFile, readdir, access } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -18,7 +18,6 @@ const required = [
 ];
 const errors = [];
 const warnings = [];
-
 async function readRequired(path) {
   try { return await readFile(new URL(path, root), "utf8"); }
   catch (error) { errors.push("Missing/unreadable " + path + ": " + error.message); return null; }
@@ -29,14 +28,12 @@ async function parseJson(path) {
   try { return JSON.parse(content); }
   catch (error) { errors.push(path + ": invalid JSON - " + error.message); return null; }
 }
-
 for (const path of required) await readRequired(path);
 const bp = await parseJson("behavior_packs/project_earth/manifest.json");
 const rp = await parseJson("resource_packs/project_earth/manifest.json");
 const terrain = await parseJson("resource_packs/project_earth/textures/terrain_texture.json");
 const languages = await parseJson("resource_packs/project_earth/texts/languages.json");
 const pkg = await parseJson("package.json");
-
 if (bp) {
   if (bp.format_version !== 2) errors.push("Behavior Pack manifest format_version must be 2.");
   if (!bp.modules?.some((m) => m.type === "script" && m.entry === "scripts/main.js")) errors.push("Behavior Pack script module or entry point is missing.");
@@ -58,8 +55,7 @@ if (bp && rp && JSON.stringify(bp.header?.min_engine_version) !== JSON.stringify
 if (pkg?.scripts?.validate !== "node tools/validate-project.mjs") warnings.push("Unexpected validation script.");
 if (languages && !languages.includes("en_US")) errors.push("Resource pack languages.json must register en_US.");
 
-const jsonFiles = [];
-const jsFiles = [];
+const jsonFiles = [], jsFiles = [];
 async function walk(dir) {
   let entries;
   try { entries = await readdir(dir, { withFileTypes: true }); } catch { return; }
@@ -72,7 +68,6 @@ async function walk(dir) {
 }
 await walk(join(rootPath, "behavior_packs"));
 await walk(join(rootPath, "resource_packs"));
-
 for (const path of jsonFiles) {
   try { JSON.parse(await readFile(path, "utf8")); }
   catch (error) { errors.push(path + ": invalid JSON - " + error.message); }
@@ -81,28 +76,25 @@ for (const path of jsFiles) {
   const result = spawnSync(process.execPath, ["--check", path], { encoding: "utf8" });
   if (result.status !== 0) errors.push(path + ": JavaScript syntax check failed: " + (result.stderr || result.stdout).trim());
 }
-
 if (bp && terrain) {
   const blockDir = join(rootPath, "behavior_packs/project_earth/blocks");
   let blockFiles = [];
   try { blockFiles = (await readdir(blockDir)).filter((name) => name.endsWith(".json")); }
   catch { errors.push("Custom block definitions directory is missing."); }
-  const identifiers = new Set();
-  const usedTextures = new Set();
+  const identifiers = new Set(), usedTextures = new Set();
   const lang = await readRequired("resource_packs/project_earth/texts/en_US.lang");
+  const requiredBase = ["future_panel","medieval_stone","floral_tile","classical_marble","coastal_timber","industrial_steel"];
+  const foundBase = new Set();
   for (const name of blockFiles) {
-    const path = join(blockDir, name);
     try {
-      const doc = JSON.parse(await readFile(path, "utf8"));
-      const block = doc["minecraft:block"];
-      const id = block?.description?.identifier;
-      const components = block?.components;
+      const doc = JSON.parse(await readFile(join(blockDir,name),"utf8"));
+      const block = doc["minecraft:block"], id = block?.description?.identifier, components = block?.components;
       if (doc.format_version !== "1.21.80") errors.push(name + ": expected custom block format_version 1.21.80.");
       if (!/^earth:[a-z0-9_]+$/.test(id ?? "")) errors.push(name + ": invalid earth namespace identifier.");
       if (identifiers.has(id)) errors.push(name + ": duplicate block identifier " + id);
       identifiers.add(id);
       if (block?.description?.menu_category?.category !== "construction") errors.push(name + ": block must be visible in the construction creative category.");
-      if (components?.["minecraft:geometry"] !== "minecraft:geometry.full_block") errors.push(name + ": unsupported or missing full-block geometry.");
+      const geometry = components?.["minecraft:geometry"];
       const material = components?.["minecraft:material_instances"]?.["*"];
       if (!material?.texture) errors.push(name + ": missing wildcard material texture.");
       if (material?.render_method !== "opaque") errors.push(name + ": starter material must use opaque rendering.");
@@ -110,24 +102,39 @@ if (bp && terrain) {
       const texture = terrain.texture_data?.[material?.texture]?.textures;
       if (typeof texture !== "string") errors.push(name + ": texture key is missing from terrain_texture.json.");
       else {
-        if (usedTextures.has(material.texture)) errors.push(name + ": duplicate texture key " + material.texture);
         usedTextures.add(material.texture);
-        const texturePath = join(rootPath, "resource_packs/project_earth", texture + ".png");
         try {
-          const png = await readFile(texturePath);
-          const signature = "89504e470d0a1a0a";
-          if (png.subarray(0, 8).toString("hex") !== signature) errors.push(name + ": texture is not a valid PNG.");
+          const png = await readFile(join(rootPath,"resource_packs/project_earth",texture+".png"));
+          if (png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a") errors.push(name + ": texture is not a valid PNG.");
           else if (png.readUInt32BE(16) !== 64 || png.readUInt32BE(20) !== 64) errors.push(name + ": texture must be exactly 64 × 64 pixels.");
         } catch { errors.push(name + ": texture PNG not found at " + texture + ".png"); }
       }
-      const langKey = "tile." + id + ".name=";
-      if (!lang?.split(/\r?\n/).some((line) => line.startsWith(langKey))) errors.push(name + ": localized display name is missing.");
+      if (requiredBase.some((suffix) => id === "earth:"+suffix)) foundBase.add(id);
+      if (geometry === "minecraft:geometry.full_block") {
+        if (components?.["minecraft:item_visual"]?.geometry !== "minecraft:geometry.full_block") errors.push(name + ": full-block item visual geometry mismatch.");
+      } else if (geometry === "geometry.pe_half_slab") {
+        const trait = block?.description?.traits?.["minecraft:placement_position"];
+        if (!trait?.enabled_states?.includes("minecraft:vertical_half")) errors.push(name + ": slab requires the vertical_half placement trait.");
+        for (const key of ["minecraft:collision_box","minecraft:selection_box"]) {
+          const box = components?.[key];
+          if (box?.origin?.join(",") !== "-8,0,-8" || box?.size?.join(",") !== "16,8,16") errors.push(name + ": slab requires matching half-height " + key + ".");
+        }
+        if (components?.["minecraft:item_visual"]?.geometry !== geometry) errors.push(name + ": slab item visual geometry mismatch.");
+        if (!block?.permutations?.some((p) => p.condition?.includes("minecraft:vertical_half") && p.components?.["minecraft:transformation"]?.translation?.join(",") === "0,0.5,0")) errors.push(name + ": top slab placement permutation is missing.");
+      } else errors.push(name + ": unsupported geometry identifier " + geometry + ".");
+      if (!lang?.split(/\r?\n/).some((line) => line.startsWith("tile." + id + ".name="))) errors.push(name + ": localized display name is missing.");
     } catch (error) { errors.push(name + ": custom block validation failed - " + error.message); }
   }
-  if (blockFiles.length !== 6) warnings.push("Expected six starter custom blocks; found " + blockFiles.length + ".");
-  if (usedTextures.size !== blockFiles.length) errors.push("Each starter block must use its own unique texture key.");
+  for (const suffix of requiredBase) if (!foundBase.has("earth:"+suffix)) errors.push("Missing required starter block earth:"+suffix+".");
+  if (usedTextures.size < 6) errors.push("The six civilisation material textures must all be referenced.");
+  const geometryPath = join(rootPath,"resource_packs/project_earth/models/blocks/pe_half_slab.geo.json");
+  try {
+    const model = JSON.parse(await readFile(geometryPath,"utf8"));
+    if (model["minecraft:geometry"]?.[0]?.description?.identifier !== "geometry.pe_half_slab") errors.push("Half-slab geometry identifier mismatch.");
+    const cube = model["minecraft:geometry"]?.[0]?.bones?.[0]?.cubes?.[0];
+    if (cube?.origin?.join(",") !== "-8,0,-8" || cube?.size?.join(",") !== "16,8,16") errors.push("Half-slab model must be a half-height 16×8×16 cube.");
+  } catch (error) { errors.push("Half-slab geometry model missing or invalid: " + error.message); }
 }
-
 for (const warning of warnings) console.warn("WARN: " + warning);
 if (errors.length) {
   for (const error of errors) console.error("FAIL: " + error);
@@ -135,6 +142,6 @@ if (errors.length) {
 } else {
   console.log("PASS: " + jsonFiles.length + " pack JSON file(s) and " + jsFiles.length + " JavaScript file(s) checked.");
   console.log("PASS: Pack UUID, version, dependency and engine-version relationships are consistent.");
-  console.log("PASS: Custom block identifiers, creative categories, geometry, item visuals, localization and 64 × 64 PNG texture assets are consistent.");
+  console.log("PASS: Six base material blocks, six 64 × 64 PNG textures, half-slab geometry, placement traits, collision, selection and localization are consistent.");
   console.log("NOTE: Static checks and Node tests do not prove Minecraft runtime or Android compatibility.");
 }
