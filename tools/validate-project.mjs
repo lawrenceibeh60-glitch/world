@@ -1,7 +1,9 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
+const rootPath = fileURLToPath(root);
 const required = [
   "behavior_packs/project_earth/manifest.json",
   "behavior_packs/project_earth/scripts/main.js",
@@ -54,8 +56,8 @@ async function walk(dir) {
     else if (entry.name.endsWith(".json")) jsonFiles.push(path);
   }
 }
-await walk(new URL("../behavior_packs", import.meta.url));
-await walk(new URL("../resource_packs", import.meta.url));
+await walk(join(rootPath, "behavior_packs"));
+await walk(join(rootPath, "resource_packs"));
 
 for (const path of jsonFiles) {
   try { JSON.parse(await readFile(path, "utf8")); }
