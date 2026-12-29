@@ -3,16 +3,21 @@
 
 PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilisation simulation and sovereign gameplay add-on.
 
-> This repository is the implementation source. The master specification defines the full ambition; the progress ledger defines what is actually implemented and verified. Planned features must never be presented as complete.
+> The master specification defines the full ambition; the progress ledger defines what is actually implemented and verified. Planned features must never be presented as complete.
 
-## Current milestone: Foundation / Phase 0
+## Current milestone: 0.2.0 — First settlement simulation
 
 - Behavior Pack and Resource Pack manifests.
 - Stable Script API entry point using @minecraft/server 2.12.0.
-- Versioned persistent world-state bootstrap with recovery from malformed data.
-- Bounded region-visit registry (metadata only; no mass entity spawning).
-- Performance-conscious sovereign ability prototype using existing vanilla control items.
-- Static validation, CI and deterministic .mcaddon packaging.
+- Versioned world-state schema v2 with v1 migration.
+- Bounded region tracking and settlement persistence.
+- Crownfield: first data-driven settlement record with five building records, two road connections and four citizen records.
+- Citizen daily activity and destination simulation.
+- Small daily production/payroll ledger with bounded treasury and wallets.
+- Automated validation and regression tests.
+- Deterministic .mcaddon packaging in CI.
+
+**Important boundary:** Crownfield is currently a data simulation. The buildings, roads and citizens are not yet physically placed/spawned in the Minecraft world. There is no pathfinding, traffic, inventory trading or full economy yet.
 
 ## Target platform
 
@@ -24,24 +29,23 @@ PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilis
 
 ## Development
 
-Requirements: Node.js 20+ for repository validation; Python 3 for packaging.
+Requirements: Node.js 20+ for validation/tests; Python 3 for packaging.
 
 ```bash
-npm run validate
+npm test
 python3 tools/package_addon.py
 ```
 
-The validator checks repository JSON and pack structure. The packager creates Behavior Pack and Resource Pack .mcpack files and combines them into a .mcaddon. Neither tool emulates Minecraft or proves Android runtime compatibility.
+The validator checks repository JSON and pack structure. Automated tests exercise the data simulation and persistence logic. The packager creates Behavior Pack and Resource Pack .mcpack files and combines them into a .mcaddon. None of these tools emulates Minecraft or proves Android runtime compatibility.
 
-## Prototype controls
+## Temporary prototype controls
 
-The current prototype uses vanilla items so no custom art assets are required:
 - Feather: toggle flight assistance.
 - Sugar: toggle forward speed assistance.
 - Amethyst Shard: toggle a defensive aura prototype.
 
-These are temporary developer controls, not the final sovereign UI. Abilities are non-destructive in this foundation milestone.
+These are temporary developer controls, not the final sovereign UI.
 
 ## Project status
 
-See PROJECT_EARTH_PROGRESS.md, docs/ARCHITECTURE.md and docs/ANDROID_TESTING.md.
+See PROJECT_EARTH_PROGRESS.md, docs/ARCHITECTURE.md, docs/CIVILISATION_SIMULATION.md and docs/ANDROID_TESTING.md.
