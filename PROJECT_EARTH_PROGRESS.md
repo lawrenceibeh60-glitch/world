@@ -1,8 +1,8 @@
 # PROJECT EARTH — Progress Ledger
 
-Last updated: 2026-12-29 (CI run #33 passed)
-Current release line: 0.2.0 — first settlement simulation
-Target: Minecraft Bedrock Edition on Android
+Last updated: 2026-12-29
+Current release line: 0.3.0 — player-first foundation
+Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
 ## Status definitions
 
@@ -16,66 +16,59 @@ Target: Minecraft Bedrock Edition on Android
 
 Never promote a feature to a stronger status without evidence.
 
-## Phase 0 — Foundation
+## Player-first foundation
 
 | Feature | Status | Evidence / limitation |
 |---|---|---|
-| Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests, version 0.2.0 |
+| Behavior Pack and Resource Pack | IMPLEMENTED | Existing BP/RP manifests |
 | Stable Script API dependency | IMPLEMENTED | @minecraft/server 2.12.0 |
-| Script bootstrap and guarded intervals | IMPLEMENTED | scripts/main.js |
-| Versioned persistent world state | IMPLEMENTED | Schema v2; v1 migration |
-| Bounded region visit metadata | IMPLEMENTED | Max 128 retained records |
-| Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; in-game test pending |
-| Static repository validator | IMPLEMENTED | npm run validate |
-| Automated CI test workflow | AUTOMATED TESTED | GitHub Actions run #33: 12 tests passed, 0 failed |
-| Reproducible .mcaddon packager | STATICALLY VALIDATED | GitHub Actions run #33 packaged and uploaded version 0.2.0; downloaded archive inspected |
+| Player ability controls | IMPLEMENTED | Existing prototype; in-game test pending |
+| Versioned persistent world state | IMPLEMENTED | Schema v3 |
+| Schema v1/v2 migration | IMPLEMENTED | Region metadata retained; legacy settlement/citizen data discarded |
+| Bounded player-region tracking | IMPLEMENTED | Max 128 retained records |
+| Ambient citizen/NPC simulation | REMOVED | Runtime interval and settlement persistence removed |
+| Static repository validator | IMPLEMENTED | Existing npm validation |
+| CI regression tests | PENDING | New migration tests committed; run required |
+| Reproducible .mcaddon packaging | EXISTING | Previous 0.2.0 package verified; new version requires CI verification |
 
-## Phase 1 — Crownfield settlement slice
-
-| Feature | Status | Evidence / limitation |
-|---|---|---|
-| Settlement data model | IMPLEMENTED | Five building records, two road links |
-| Citizen records | IMPLEMENTED | Four named citizens; data-only |
-| Home/work/leisure schedules | IMPLEMENTED | Game-hour activity and destination state |
-| Production/payroll ledger | IMPLEMENTED | Daily role output, treasury, wages |
-| Settlement persistence | IMPLEMENTED | Bounded save data, validated on load |
-| Simulation regression tests | IMPLEMENTED | tests/civilisation.test.mjs |
-| Persistence regression tests | IMPLEMENTED | tests/world-state.test.mjs |
-| Physical buildings in Minecraft | PLANNED | Not generated or placed yet |
-| Visible NPC entities and pathfinding | PLANNED | No citizen entities spawned yet |
-| Inventory-based trade and full economy | PLANNED | Current ledger is an abstract prototype |
-
-## Remaining major systems
+## Civilisation content programme
 
 | Feature | Status |
 |---|---|
-| Natural continent/world terrain | PLANNED |
-| Multiple cities and settlements | PLANNED |
-| Detailed buildings and interiors | PLANNED |
-| Roads and functional traffic | PLANNED |
-| Vehicles, aviation and rail | PLANNED |
-| Citizen social relationships and advanced AI | PLANNED |
-| Royal administration and custom UI | PLANNED |
-| Ecosystems and public services | PLANNED |
-| Android install/runtime test | PLANNED |
+| Futuristic style family | PLANNED |
+| Medieval style family | PLANNED |
+| Floral/garden style family | PLANNED |
+| Classical/monumental style family | PLANNED |
+| Coastal/maritime style family | PLANNED |
+| Industrial/engineering style family | PLANNED |
+| Original custom block families | PLANNED |
+| Reference buildings and interiors | PLANNED |
+| Player property and ownership | PLANNED |
+| Player-operated businesses and economy | PLANNED |
+| Player employment and trade | PLANNED |
+| Roads, transit and public infrastructure | PLANNED |
+| Governance and civic systems | PLANNED |
+| Natural continent/world layout | PLANNED |
+| Android and dedicated-server runtime tests | PLANNED |
 
 ## Execution queue
 
-1. Run the expanded tests and package build; fix all failures.
-2. Verify the add-on in Minecraft Bedrock on Android.
-3. Turn Crownfield's building records into a physically placed, coherent starter settlement.
-4. Add a small visible citizen prototype with strict active-entity budgets.
-5. Add real navigation and schedule-driven movement only after the entity prototype is stable.
-6. Expand the economy from abstract values into bounded inventories and transactions.
-7. Scale regions and settlement count only after measured Android performance.
+1. Complete CI validation of the player-first migration and remove obsolete citizen modules/tests.
+2. Establish custom-block schema and verify the stable Bedrock block capabilities required.
+3. Produce a quality reference build and block family for each initial civilisation style.
+4. Implement protected, budgeted, player-triggered building placement.
+5. Implement server-authoritative player property, permissions and transactions.
+6. Expand roads, transport and public infrastructure.
+7. Validate Android and dedicated-server performance before scaling.
 
 ## Non-negotiable engineering rules
 
-- Bedrock Android only; no Java/Fabric/Forge substitution.
+- Bedrock Android first; no Java/Fabric/Forge substitution.
+- No ambient civilisation NPCs or citizen simulation.
 - Stable APIs in the baseline; experimental features isolated and labelled.
-- One million buildings is a catalogue/record ambition, not a live loaded-entity target.
+- Never overwrite player builds without explicit consent and safe preflight checks.
 - No fake modules, empty stubs presented as complete features, or fabricated tests.
-- Core simulation works offline.
+- Core systems work offline where practical; no mandatory AI API.
 - Persistent data is versioned, bounded, validated and recoverable.
 - Every feature has a clear status and test evidence.
-- Performance budgets are measured on real Android hardware before defaults are raised.
+- Performance budgets are measured on real Android and server hardware before defaults are raised.
