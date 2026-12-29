@@ -27,8 +27,8 @@ Never promote a feature to a stronger status without evidence.
 | Bounded region visit metadata | IMPLEMENTED | Max 128 records; no mass entity spawning |
 | Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; runtime test pending |
 | Static repository validator | IMPLEMENTED | npm run validate |
-| CI workflow | PLANNED | Next implementation task |
-| .mcaddon packaging | PLANNED | Next implementation task |
+| CI validation and packaging workflow | IMPLEMENTED | .github/workflows/validate.yml; first run pending |
+| Deterministic .mcaddon packager | IMPLEMENTED | tools/package_addon.py; archive test in CI pending |
 | Android install/runtime test | PLANNED | Requires real device and game build |
 | Natural continent/world terrain | PLANNED | Curated geography may require a prepared .mcworld |
 | Cities and settlements | PLANNED | Not implemented |
@@ -41,13 +41,12 @@ Never promote a feature to a stronger status without evidence.
 
 ## Execution queue
 
-1. Add CI for static validation.
-2. Add deterministic .mcaddon packaging and artifact validation.
-3. Verify API compatibility against the exact target Bedrock release.
-4. Add in-game diagnostics after verifying the stable UI API.
-5. Build region and settlement data models with explicit budgets.
-6. Prototype one complete settlement slice before scaling content.
-7. Add Android tests and record device/game version, steps, results and logs.
+1. Run CI and fix every real failure.
+2. Verify API compatibility against the exact target Bedrock release.
+3. Add in-game diagnostics after verifying the stable UI API.
+4. Build region and settlement data models with explicit budgets.
+5. Prototype one complete settlement slice before scaling content.
+6. Add Android tests and record device/game version, steps, results and logs.
 
 ## Non-negotiable engineering rules
 
