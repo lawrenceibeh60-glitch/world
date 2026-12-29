@@ -88,6 +88,7 @@ if (bp && terrain) {
   try { blockFiles = (await readdir(blockDir)).filter((name) => name.endsWith(".json")); }
   catch { errors.push("Custom block definitions directory is missing."); }
   const identifiers = new Set();
+  const usedTextures = new Set();
   const lang = await readRequired("resource_packs/project_earth/texts/en_US.lang");
   for (const name of blockFiles) {
     const path = join(blockDir, name);
@@ -108,12 +109,23 @@ if (bp && terrain) {
       if (!components?.["minecraft:item_visual"]?.geometry || !components?.["minecraft:item_visual"]?.material_instances) errors.push(name + ": missing item visual definition.");
       const texture = terrain.texture_data?.[material?.texture]?.textures;
       if (typeof texture !== "string") errors.push(name + ": texture key is missing from terrain_texture.json.");
-      else await access(join(rootPath, "resource_packs/project_earth", texture + ".png")).catch(() => errors.push(name + ": texture PNG not found at " + texture + ".png"));
+      else {
+        if (usedTextures.has(material.texture)) errors.push(name + ": duplicate texture key " + material.texture);
+        usedTextures.add(material.texture);
+        const texturePath = join(rootPath, "resource_packs/project_earth", texture + ".png");
+        try {
+          const png = await readFile(texturePath);
+          const signature = "89504e470d0a1a0a";
+          if (png.subarray(0, 8).toString("hex") !== signature) errors.push(name + ": texture is not a valid PNG.");
+          else if (png.readUInt32BE(16) !== 64 || png.readUInt32BE(20) !== 64) errors.push(name + ": texture must be exactly 64 × 64 pixels.");
+        } catch { errors.push(name + ": texture PNG not found at " + texture + ".png"); }
+      }
       const langKey = "tile." + id + ".name=";
       if (!lang?.split(/\r?\n/).some((line) => line.startsWith(langKey))) errors.push(name + ": localized display name is missing.");
     } catch (error) { errors.push(name + ": custom block validation failed - " + error.message); }
   }
   if (blockFiles.length !== 6) warnings.push("Expected six starter custom blocks; found " + blockFiles.length + ".");
+  if (usedTextures.size !== blockFiles.length) errors.push("Each starter block must use its own unique texture key.");
 }
 
 for (const warning of warnings) console.warn("WARN: " + warning);
@@ -123,6 +135,6 @@ if (errors.length) {
 } else {
   console.log("PASS: " + jsonFiles.length + " pack JSON file(s) and " + jsFiles.length + " JavaScript file(s) checked.");
   console.log("PASS: Pack UUID, version, dependency and engine-version relationships are consistent.");
-  console.log("PASS: Custom block identifiers, creative categories, geometry, item visuals, localization and texture references are consistent.");
+  console.log("PASS: Custom block identifiers, creative categories, geometry, item visuals, localization and 64 × 64 PNG texture assets are consistent.");
   console.log("NOTE: Static checks and Node tests do not prove Minecraft runtime or Android compatibility.");
 }
