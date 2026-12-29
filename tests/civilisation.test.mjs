@@ -58,3 +58,28 @@ test("time cannot move backwards", () => {
   const result = advanceSettlement(first.settlement, 8, 0, 1000);
   assert.equal(result.ok, false);
 });
+
+
+test("settlements above the citizen budget are rejected", () => {
+  const settlement = createStarterSettlement();
+  settlement.citizens = Array.from({ length: 65 }, (_, index) => ({
+    id: "citizen-" + String(index).padStart(3, "0"),
+    name: "Citizen " + index,
+    role: "farmer",
+    homeId: "north-homes",
+    workId: "farmstead",
+    wallet: 0
+  }));
+  assert.equal(validateSettlement(settlement), null);
+});
+
+test("daily payroll cannot create money when production and treasury are zero", () => {
+  const settlement = createStarterSettlement();
+  settlement.treasury = 0;
+  for (const citizen of settlement.citizens) citizen.role = "administrator";
+  const result = advanceSettlement(settlement, 9, 0, 500);
+  assert.equal(result.ok, true);
+  assert.equal(result.settlement.treasury, 0);
+  assert.equal(result.settlement.metrics.payrollPaid, 0);
+  assert.ok(result.settlement.citizens.every((citizen) => citizen.wallet <= 80));
+});
