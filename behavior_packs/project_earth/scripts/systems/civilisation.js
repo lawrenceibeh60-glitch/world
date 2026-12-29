@@ -1,4 +1,5 @@
 const MAX_CITIZENS_PER_SETTLEMENT = 64;
+const MAX_BUILDINGS_PER_SETTLEMENT = 128;
 const MAX_TREASURY = 2_000_000_000;
 const MIN_TREASURY = 0;
 
@@ -22,25 +23,25 @@ export const STARTER_SETTLEMENT = Object.freeze({
   citizens: [
     { id: "citizen-001", name: "Mara", role: "farmer", homeId: "north-homes", workId: "farmstead", wallet: 40 },
     { id: "citizen-002", name: "Tobin", role: "merchant", homeId: "north-homes", workId: "market-square", wallet: 65 },
-    { id: "citizen-003", name: "Ilya", role: "craftsworker", homeId: "north-homes", workId: "workshop", wallet: 50 },
+    { id: "citizen-003", name: "Ilya", role: "artisan", homeId: "north-homes", workId: "workshop", wallet: 50 },
     { id: "citizen-004", name: "Sera", role: "administrator", homeId: "north-homes", workId: "royal-hall", wallet: 80 }
   ],
   lastSimulatedTick: 0,
   lastPaidDay: -1,
-  metrics: { simulationSteps: 0, payrollEvents: 0 }
+  metrics: { simulationSteps: 0, payrollEvents: 0, revenueGenerated: 0, payrollPaid: 0 }
 });
 
 const ROLE_PAY = Object.freeze({
   farmer: 12,
   merchant: 14,
-  craftsworker: 15,
+  artisan: 15,
   administrator: 18
 });
 
 const ROLE_DAILY_OUTPUT = Object.freeze({
   farmer: 22,
   merchant: 28,
-  craftsworker: 24,
+  artisan: 24,
   administrator: 0
 });
 
@@ -59,7 +60,7 @@ export function createStarterSettlement() {
 export function validateSettlement(input) {
   if (!input || typeof input !== "object" || !validId(input.id)) return null;
   if (!Array.isArray(input.buildings) || !Array.isArray(input.citizens) || !Array.isArray(input.roads)) return null;
-  if (input.citizens.length > MAX_CITIZENS_PER_SETTLEMENT) return null;
+  if (input.buildings.length > MAX_BUILDINGS_PER_SETTLEMENT || input.citizens.length > MAX_CITIZENS_PER_SETTLEMENT) return null;
 
   const buildingIds = new Set();
   for (const building of input.buildings) {
