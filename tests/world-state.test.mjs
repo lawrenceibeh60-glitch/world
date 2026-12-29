@@ -24,7 +24,7 @@ test("schema v1 and v2 saves migrate to player-first schema v3", () => {
     assert.equal(state.schemaVersion, 3);
     assert.equal(state.visitedRegions["minecraft:overworld:0:0"].visits, 3);
     assert.equal("settlements" in state, false);
-    assert.equal("citizens" in JSON.stringify(state), false);
+    assert.equal(JSON.stringify(state).includes("citizens"), false);
   }
 });
 
