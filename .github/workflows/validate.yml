@@ -19,8 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate repository and pack manifests
-        run: npm run validate
+      - name: Run validation and unit tests
+        run: npm test
       - name: Package Bedrock add-on
         run: python3 tools/package_addon.py
       - name: Upload .mcaddon artifact
