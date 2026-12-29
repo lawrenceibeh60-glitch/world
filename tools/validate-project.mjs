@@ -1,4 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, access } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -11,7 +11,8 @@ const required = [
   "behavior_packs/project_earth/scripts/systems/world-state.js",
   "behavior_packs/project_earth/scripts/systems/civilisation-styles.js",
   "behavior_packs/project_earth/scripts/systems/sovereign.js",
-  "resource_packs/project_earth/manifest.json"
+  "resource_packs/project_earth/manifest.json",
+  "resource_packs/project_earth/textures/terrain_texture.json"
 ];
 const errors = [];
 const warnings = [];
@@ -30,6 +31,7 @@ async function parseJson(path) {
 for (const path of required) await readRequired(path);
 const bp = await parseJson("behavior_packs/project_earth/manifest.json");
 const rp = await parseJson("resource_packs/project_earth/manifest.json");
+const terrain = await parseJson("resource_packs/project_earth/textures/terrain_texture.json");
 const pkg = await parseJson("package.json");
 
 if (bp) {
@@ -38,16 +40,10 @@ if (bp) {
     errors.push("Behavior Pack script module or entry point is missing.");
   }
   const serverDependency = bp.dependencies?.find((d) => d.module_name === "@minecraft/server");
-  if (serverDependency?.version !== "2.12.0") {
-    errors.push("Behavior Pack must pin the stable @minecraft/server 2.12.0 dependency.");
-  }
+  if (serverDependency?.version !== "2.12.0") errors.push("Behavior Pack must pin stable @minecraft/server 2.12.0.");
   const resourceDependency = bp.dependencies?.find((d) => d.uuid);
-  if (rp && resourceDependency?.uuid !== rp.header?.uuid) {
-    errors.push("Behavior Pack Resource Pack dependency UUID does not match the Resource Pack header UUID.");
-  }
-  if (rp && JSON.stringify(resourceDependency?.version) !== JSON.stringify(rp.header?.version)) {
-    errors.push("Behavior Pack Resource Pack dependency version does not match the Resource Pack header version.");
-  }
+  if (rp && resourceDependency?.uuid !== rp.header?.uuid) errors.push("Behavior Pack Resource Pack dependency UUID mismatch.");
+  if (rp && JSON.stringify(resourceDependency?.version) !== JSON.stringify(rp.header?.version)) errors.push("Behavior Pack Resource Pack dependency version mismatch.");
   const moduleUuids = [...(bp.modules ?? []).map((m) => m.uuid), bp.header?.uuid];
   if (new Set(moduleUuids).size !== moduleUuids.length) errors.push("Behavior Pack contains duplicate UUIDs.");
 }
@@ -56,12 +52,8 @@ if (rp) {
   const moduleUuids = [...(rp.modules ?? []).map((m) => m.uuid), rp.header?.uuid];
   if (new Set(moduleUuids).size !== moduleUuids.length) errors.push("Resource Pack contains duplicate UUIDs.");
 }
-if (bp && rp && JSON.stringify(bp.header?.version) !== JSON.stringify(rp.header?.version)) {
-  errors.push("Behavior Pack and Resource Pack versions must match.");
-}
-if (bp && rp && JSON.stringify(bp.header?.min_engine_version) !== JSON.stringify(rp.header?.min_engine_version)) {
-  errors.push("Behavior Pack and Resource Pack minimum engine versions must match.");
-}
+if (bp && rp && JSON.stringify(bp.header?.version) !== JSON.stringify(rp.header?.version)) errors.push("Behavior Pack and Resource Pack versions must match.");
+if (bp && rp && JSON.stringify(bp.header?.min_engine_version) !== JSON.stringify(rp.header?.min_engine_version)) errors.push("Behavior Pack and Resource Pack minimum engine versions must match.");
 if (pkg?.scripts?.validate !== "node tools/validate-project.mjs") warnings.push("Unexpected validation script.");
 
 const jsonFiles = [];
@@ -88,6 +80,36 @@ for (const path of jsFiles) {
   if (result.status !== 0) errors.push(path + ": JavaScript syntax check failed: " + (result.stderr || result.stdout).trim());
 }
 
+if (bp && terrain) {
+  const blockDir = join(rootPath, "behavior_packs/project_earth/blocks");
+  let blockFiles = [];
+  try { blockFiles = (await readdir(blockDir)).filter((name) => name.endsWith(".json")); }
+  catch { errors.push("Custom block definitions directory is missing."); }
+  const identifiers = new Set();
+  for (const name of blockFiles) {
+    const path = join(blockDir, name);
+    try {
+      const doc = JSON.parse(await readFile(path, "utf8"));
+      const block = doc["minecraft:block"];
+      const id = block?.description?.identifier;
+      const components = block?.components;
+      if (doc.format_version !== "1.21.80") errors.push(name + ": expected custom block format_version 1.21.80.");
+      if (!/^earth:[a-z0-9_]+$/.test(id ?? "")) errors.push(name + ": invalid earth namespace identifier.");
+      if (identifiers.has(id)) errors.push(name + ": duplicate block identifier " + id);
+      identifiers.add(id);
+      if (components?.["minecraft:geometry"] !== "minecraft:geometry.full_block") errors.push(name + ": unsupported or missing full-block geometry.");
+      const material = components?.["minecraft:material_instances"]?.["*"];
+      if (!material?.texture) errors.push(name + ": missing wildcard material texture.");
+      if (material?.render_method !== "opaque") errors.push(name + ": starter material must use opaque rendering.");
+      if (!components?.["minecraft:item_visual"]?.geometry || !components?.["minecraft:item_visual"]?.material_instances) errors.push(name + ": missing item visual definition.");
+      const texture = terrain.texture_data?.[material?.texture]?.textures;
+      if (typeof texture !== "string") errors.push(name + ": texture key is missing from terrain_texture.json.");
+      else await access(join(rootPath, "resource_packs/project_earth", texture + ".png")).catch(() => errors.push(name + ": texture PNG not found at " + texture + ".png"));
+    } catch (error) { errors.push(name + ": custom block validation failed - " + error.message); }
+  }
+  if (blockFiles.length !== 6) warnings.push("Expected six starter custom blocks; found " + blockFiles.length + ".");
+}
+
 for (const warning of warnings) console.warn("WARN: " + warning);
 if (errors.length) {
   for (const error of errors) console.error("FAIL: " + error);
@@ -95,5 +117,6 @@ if (errors.length) {
 } else {
   console.log("PASS: " + jsonFiles.length + " pack JSON file(s) and " + jsFiles.length + " JavaScript file(s) checked.");
   console.log("PASS: Pack UUID, version, dependency and engine-version relationships are consistent.");
+  console.log("PASS: Custom block identifiers, geometry, item visuals and texture references are consistent.");
   console.log("NOTE: Static checks and Node tests do not prove Minecraft runtime or Android compatibility.");
 }

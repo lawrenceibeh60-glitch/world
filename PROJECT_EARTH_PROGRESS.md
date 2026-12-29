@@ -1,7 +1,7 @@
 # PROJECT EARTH — Progress Ledger
 
 Last updated: 2026-12-29
-Current release line: 0.3.0 — player-first foundation
+Current release line: 0.3.1 — first custom material blocks
 Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
 ## Status definitions
@@ -20,28 +20,35 @@ Never promote a feature to a stronger status without evidence.
 
 | Feature | Status | Evidence / limitation |
 |---|---|---|
-| Behavior Pack and Resource Pack | IMPLEMENTED | Existing BP/RP manifests |
+| Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests version 0.3.1 |
 | Stable Script API dependency | IMPLEMENTED | @minecraft/server 2.12.0 |
 | Player ability controls | IMPLEMENTED | Existing prototype; in-game test pending |
 | Versioned persistent world state | IMPLEMENTED | Schema v3 |
-| Schema v1/v2 migration | IMPLEMENTED | Region metadata retained; legacy settlement/citizen data discarded |
+| Schema v1/v2 migration | IMPLEMENTED | Region history retained; legacy settlement/citizen data discarded |
 | Bounded player-region tracking | IMPLEMENTED | Max 128 retained records |
-| Ambient citizen/NPC simulation | REMOVED | Runtime interval and settlement persistence removed |
-| Static repository validator | IMPLEMENTED | Existing npm validation |
-| CI regression tests | PENDING | New migration tests committed; run required |
-| Reproducible .mcaddon packaging | EXISTING | Previous 0.2.0 package verified; new version requires CI verification |
+| Ambient citizen/NPC simulation | REMOVED | Runtime and persistence removed |
+| Six civilisation style definitions | IMPLEMENTED | Data-driven style registry |
+| Six original custom material textures | IMPLEMENTED | Original 32×32 PNG starter swatches |
+| Six Bedrock full-cube custom blocks | IMPLEMENTED | BP block definitions use stable geometry/material/item-visual components |
+| Custom block static validation | IMPLEMENTED | Identifier, component, terrain texture and PNG checks |
+| Custom block automated tests | IMPLEMENTED | Node tests; CI result pending |
+| In-game custom block rendering | PENDING | Requires Minecraft runtime verification |
+| Android performance and visual inspection | PENDING | Not tested on device |
+| Reproducible .mcaddon packaging | PENDING | CI run for 0.3.1 required |
 
 ## Civilisation content programme
 
 | Feature | Status |
 |---|---|
-| Futuristic style family | PLANNED |
-| Medieval style family | PLANNED |
-| Floral/garden style family | PLANNED |
-| Classical/monumental style family | PLANNED |
-| Coastal/maritime style family | PLANNED |
-| Industrial/engineering style family | PLANNED |
-| Original custom block families | PLANNED |
+| Futuristic starter material | IMPLEMENTED | Composite panel swatch |
+| Medieval starter material | IMPLEMENTED | Dressed masonry swatch |
+| Floral starter material | IMPLEMENTED | Garden tile swatch |
+| Classical starter material | IMPLEMENTED | Marble swatch |
+| Coastal starter material | IMPLEMENTED | Marine timber swatch |
+| Industrial starter material | IMPLEMENTED | Steel panel swatch |
+| Detailed production texture catalogues | PLANNED | Starter swatches are not final material sets |
+| Custom stairs, slabs, trim and facade geometry | PLANNED |
+| Doors, windows, furniture and street fixtures | PLANNED |
 | Reference buildings and interiors | PLANNED |
 | Player property and ownership | PLANNED |
 | Player-operated businesses and economy | PLANNED |
@@ -53,13 +60,14 @@ Never promote a feature to a stronger status without evidence.
 
 ## Execution queue
 
-1. Complete CI validation of the player-first migration and remove obsolete citizen modules/tests.
-2. Establish custom-block schema and verify the stable Bedrock block capabilities required.
-3. Produce a quality reference build and block family for each initial civilisation style.
-4. Implement protected, budgeted, player-triggered building placement.
-5. Implement server-authoritative player property, permissions and transactions.
-6. Expand roads, transport and public infrastructure.
-7. Validate Android and dedicated-server performance before scaling.
+1. Verify 0.3.1 CI, package and inspect the .mcaddon.
+2. Install in Bedrock and inspect all six custom blocks on Android.
+3. Improve material texture families based on in-game screenshots and seam checks.
+4. Create tested custom geometry for architectural trim and façade modules.
+5. Produce one reference building per civilisation style.
+6. Implement protected, budgeted, player-triggered building placement.
+7. Implement server-authoritative player property, permissions and transactions.
+8. Expand roads, transport and public infrastructure.
 
 ## Non-negotiable engineering rules
 
