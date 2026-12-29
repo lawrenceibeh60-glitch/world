@@ -34,10 +34,12 @@ test("payroll is applied once per game day and bounded by treasury", () => {
   const first = advanceSettlement(settlement, 9, 0, 1000);
   assert.equal(first.ok, true);
   assert.equal(first.settlement.metrics.payrollEvents, 1);
-  assert.equal(first.settlement.treasury, 11941);
+  assert.equal(first.settlement.treasury, 12015);
+  assert.equal(first.settlement.metrics.revenueGenerated, 74);
+  assert.equal(first.settlement.metrics.payrollPaid, 59);
   const second = advanceSettlement(first.settlement, 10, 0, 1100);
   assert.equal(second.settlement.metrics.payrollEvents, 1);
-  assert.equal(second.settlement.treasury, 11941);
+  assert.equal(second.settlement.treasury, 12015);
   const nextDay = advanceSettlement(second.settlement, 9, 1, 25000);
   assert.equal(nextDay.settlement.metrics.payrollEvents, 2);
 });
