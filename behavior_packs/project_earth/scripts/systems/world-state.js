@@ -1,28 +1,35 @@
+import { createStarterSettlement, validateSettlement } from "./civilisation.js";
+
 const PROPERTY_KEY = "earth:world_state";
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const MAX_VISITED_REGIONS = 128;
+const MAX_SETTLEMENTS = 16;
 const REGION_SIZE = 256;
+const MAX_SERIALIZED_STATE_CHARS = 28000;
 
 function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
-    projectVersion: "0.1.0",
+    projectVersion: "0.2.0",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     visitedRegions: {},
+    settlements: [createStarterSettlement()],
     metrics: { regionVisits: 0 }
   };
 }
 
 function sanitiseState(candidate) {
-  if (!candidate || typeof candidate !== "object" || candidate.schemaVersion !== SCHEMA_VERSION) {
+  if (!candidate || typeof candidate !== "object" ||
+      ![1, SCHEMA_VERSION].includes(candidate.schemaVersion)) {
     return createDefaultState();
   }
+
   const state = createDefaultState();
   const regions = candidate.visitedRegions;
   if (regions && typeof regions === "object" && !Array.isArray(regions)) {
     for (const [key, value] of Object.entries(regions).slice(-MAX_VISITED_REGIONS)) {
-      if (typeof key === "string" && value && typeof value.lastSeen === "number") {
+      if (typeof key === "string" && value && Number.isFinite(value.lastSeen)) {
         state.visitedRegions[key] = {
           lastSeen: value.lastSeen,
           visits: Number.isFinite(value.visits) ? Math.max(1, Math.floor(value.visits)) : 1
@@ -30,6 +37,19 @@ function sanitiseState(candidate) {
       }
     }
   }
+
+  const savedSettlements = Array.isArray(candidate.settlements) ? candidate.settlements : [];
+  const validSettlements = [];
+  const seenIds = new Set();
+  for (const rawSettlement of savedSettlements.slice(0, MAX_SETTLEMENTS)) {
+    const settlement = validateSettlement(rawSettlement);
+    if (settlement && !seenIds.has(settlement.id)) {
+      validSettlements.push(settlement);
+      seenIds.add(settlement.id);
+    }
+  }
+  state.settlements = validSettlements.length ? validSettlements : [createStarterSettlement()];
+
   const visits = candidate.metrics?.regionVisits;
   state.metrics.regionVisits = Number.isFinite(visits) ? Math.max(0, Math.floor(visits)) : 0;
   state.createdAt = Number.isFinite(candidate.createdAt) ? candidate.createdAt : state.createdAt;
@@ -50,7 +70,11 @@ export function loadWorldState(world) {
 
 export function saveWorldState(world, state) {
   state.updatedAt = Date.now();
-  world.setDynamicProperty(PROPERTY_KEY, JSON.stringify(state));
+  const serialised = JSON.stringify(state);
+  if (serialised.length > MAX_SERIALIZED_STATE_CHARS) {
+    throw new Error("World state exceeds the safe storage budget; refusing to overwrite saved data.");
+  }
+  world.setDynamicProperty(PROPERTY_KEY, serialised);
 }
 
 export function recordPlayerRegion(state, player) {
