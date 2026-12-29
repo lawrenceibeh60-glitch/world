@@ -1,9 +1,9 @@
 {
   "name": "project-earth-bedrock",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Minecraft Bedrock Android civilisation simulation add-on",
+  "description": "Player-first Minecraft Bedrock Android civilisation platform",
   "scripts": {
     "validate": "node tools/validate-project.mjs",
     "test": "npm run validate && node --test"
