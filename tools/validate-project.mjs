@@ -9,7 +9,7 @@ const required = [
   "behavior_packs/project_earth/manifest.json",
   "behavior_packs/project_earth/scripts/main.js",
   "behavior_packs/project_earth/scripts/systems/world-state.js",
-  "behavior_packs/project_earth/scripts/systems/civilisation.js",
+  "behavior_packs/project_earth/scripts/systems/civilisation-styles.js",
   "behavior_packs/project_earth/scripts/systems/sovereign.js",
   "resource_packs/project_earth/manifest.json"
 ];
