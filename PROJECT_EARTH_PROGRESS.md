@@ -1,6 +1,6 @@
 # PROJECT EARTH — Progress Ledger
 
-Last updated: 2026-12-29
+Last updated: 2026-12-29 (CI run #8 verified)
 Current release line: 0.1.0 foundation
 Target: Minecraft Bedrock Edition on Android
 
@@ -27,8 +27,8 @@ Never promote a feature to a stronger status without evidence.
 | Bounded region visit metadata | IMPLEMENTED | Max 128 records; no mass entity spawning |
 | Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; runtime test pending |
 | Static repository validator | IMPLEMENTED | npm run validate |
-| CI validation and packaging workflow | IMPLEMENTED | .github/workflows/validate.yml; first run pending |
-| Deterministic .mcaddon packager | IMPLEMENTED | tools/package_addon.py; archive test in CI pending |
+| CI validation and packaging workflow | STATICALLY VALIDATED | GitHub Actions run #8 passed |
+| Deterministic .mcaddon packager | STATICALLY VALIDATED | CI created the .mcaddon artifact and passed archive integrity checks |
 | Android install/runtime test | PLANNED | Requires real device and game build |
 | Natural continent/world terrain | PLANNED | Curated geography may require a prepared .mcworld |
 | Cities and settlements | PLANNED | Not implemented |
@@ -41,7 +41,7 @@ Never promote a feature to a stronger status without evidence.
 
 ## Execution queue
 
-1. Run CI and fix every real failure.
+1. Keep CI green and fix every real failure.
 2. Verify API compatibility against the exact target Bedrock release.
 3. Add in-game diagnostics after verifying the stable UI API.
 4. Build region and settlement data models with explicit budgets.
