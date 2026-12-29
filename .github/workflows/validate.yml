@@ -1,4 +1,4 @@
-name: Validate PROJECT EARTH
+name: Validate and package PROJECT EARTH
 
 on:
   push:
@@ -21,3 +21,12 @@ jobs:
           node-version: 22
       - name: Validate repository and pack manifests
         run: npm run validate
+      - name: Package Bedrock add-on
+        run: python3 tools/package_addon.py
+      - name: Upload .mcaddon artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-earth-mcaddon
+          path: dist/*.mcaddon
+          if-no-files-found: error
+          retention-days: 14
