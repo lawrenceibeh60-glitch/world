@@ -1,13 +1,14 @@
 # PROJECT EARTH — Progress Ledger
 
-Last updated: 2026-12-29 (CI run #8 verified)
-Current release line: 0.1.0 foundation
+Last updated: 2026-12-29
+Current release line: 0.2.0 — first settlement simulation
 Target: Minecraft Bedrock Edition on Android
 
 ## Status definitions
 
 - **IMPLEMENTED** — code/assets exist in the repository.
-- **STATICALLY VALIDATED** — repository checks passed.
+- **AUTOMATED TESTED** — repository logic tests passed in CI.
+- **STATICALLY VALIDATED** — repository and pack checks passed.
 - **RUNTIME TESTED** — tested inside Minecraft.
 - **ANDROID VERIFIED** — installed and exercised on a real Android Bedrock device.
 - **PLANNED** — not implemented yet.
@@ -19,34 +20,54 @@ Never promote a feature to a stronger status without evidence.
 
 | Feature | Status | Evidence / limitation |
 |---|---|---|
-| Behavior Pack manifest | IMPLEMENTED | behavior_packs/project_earth/manifest.json |
-| Resource Pack manifest | IMPLEMENTED | resource_packs/project_earth/manifest.json |
+| Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests, version 0.2.0 |
 | Stable Script API dependency | IMPLEMENTED | @minecraft/server 2.12.0 |
 | Script bootstrap and guarded intervals | IMPLEMENTED | scripts/main.js |
-| Versioned persistent world state | IMPLEMENTED | systems/world-state.js; in-game test pending |
-| Bounded region visit metadata | IMPLEMENTED | Max 128 records; no mass entity spawning |
-| Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; runtime test pending |
+| Versioned persistent world state | IMPLEMENTED | Schema v2; v1 migration |
+| Bounded region visit metadata | IMPLEMENTED | Max 128 retained records |
+| Flight/speed/aura prototype | IMPLEMENTED | Vanilla-item controls; in-game test pending |
 | Static repository validator | IMPLEMENTED | npm run validate |
-| CI validation and packaging workflow | STATICALLY VALIDATED | GitHub Actions run #8 passed |
-| Deterministic .mcaddon packager | STATICALLY VALIDATED | CI created the .mcaddon artifact and passed archive integrity checks |
-| Android install/runtime test | PLANNED | Requires real device and game build |
-| Natural continent/world terrain | PLANNED | Curated geography may require a prepared .mcworld |
-| Cities and settlements | PLANNED | Not implemented |
-| Buildings and interiors | PLANNED | Not implemented |
-| Citizen schedules and relationships | PLANNED | Not implemented |
-| Economy and employment | PLANNED | Not implemented |
-| Vehicles, roads, aviation and rail | PLANNED | Not implemented |
-| Royal administration and UI | PLANNED | Not implemented |
-| Custom models, sounds and animations | PLANNED | Not implemented |
+| Automated CI test workflow | IMPLEMENTED | npm test in GitHub Actions; run for this commit pending |
+| Deterministic .mcaddon packager | IMPLEMENTED | tools/package_addon.py; current artifact pending CI |
+
+## Phase 1 — Crownfield settlement slice
+
+| Feature | Status | Evidence / limitation |
+|---|---|---|
+| Settlement data model | IMPLEMENTED | Five building records, two road links |
+| Citizen records | IMPLEMENTED | Four named citizens; data-only |
+| Home/work/leisure schedules | IMPLEMENTED | Game-hour activity and destination state |
+| Production/payroll ledger | IMPLEMENTED | Daily role output, treasury, wages |
+| Settlement persistence | IMPLEMENTED | Bounded save data, validated on load |
+| Simulation regression tests | IMPLEMENTED | tests/civilisation.test.mjs |
+| Persistence regression tests | IMPLEMENTED | tests/world-state.test.mjs |
+| Physical buildings in Minecraft | PLANNED | Not generated or placed yet |
+| Visible NPC entities and pathfinding | PLANNED | No citizen entities spawned yet |
+| Inventory-based trade and full economy | PLANNED | Current ledger is an abstract prototype |
+
+## Remaining major systems
+
+| Feature | Status |
+|---|---|
+| Natural continent/world terrain | PLANNED |
+| Multiple cities and settlements | PLANNED |
+| Detailed buildings and interiors | PLANNED |
+| Roads and functional traffic | PLANNED |
+| Vehicles, aviation and rail | PLANNED |
+| Citizen social relationships and advanced AI | PLANNED |
+| Royal administration and custom UI | PLANNED |
+| Ecosystems and public services | PLANNED |
+| Android install/runtime test | PLANNED |
 
 ## Execution queue
 
-1. Keep CI green and fix every real failure.
-2. Verify API compatibility against the exact target Bedrock release.
-3. Add in-game diagnostics after verifying the stable UI API.
-4. Build region and settlement data models with explicit budgets.
-5. Prototype one complete settlement slice before scaling content.
-6. Add Android tests and record device/game version, steps, results and logs.
+1. Run the expanded tests and package build; fix all failures.
+2. Verify the add-on in Minecraft Bedrock on Android.
+3. Turn Crownfield's building records into a physically placed, coherent starter settlement.
+4. Add a small visible citizen prototype with strict active-entity budgets.
+5. Add real navigation and schedule-driven movement only after the entity prototype is stable.
+6. Expand the economy from abstract values into bounded inventories and transactions.
+7. Scale regions and settlement count only after measured Android performance.
 
 ## Non-negotiable engineering rules
 
