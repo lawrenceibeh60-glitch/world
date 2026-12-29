@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  STARTER_SETTLEMENT,
+  advanceSettlement,
+  createStarterSettlement,
+  getCitizenActivity,
+  getSettlementSummary,
+  validateSettlement
+} from "../behavior_packs/project_earth/scripts/systems/civilisation.js";
+
+test("starter settlement has valid references and bounded population", () => {
+  const settlement = validateSettlement(createStarterSettlement());
+  assert.ok(settlement);
+  assert.equal(settlement.citizens.length, 4);
+  assert.ok(settlement.citizens.every((c) => settlement.buildings.some((b) => b.id === c.homeId)));
+});
+
+test("invalid citizen building references are rejected", () => {
+  const broken = createStarterSettlement();
+  broken.citizens[0].workId = "missing-building";
+  assert.equal(validateSettlement(broken), null);
+});
+
+test("citizen daily routine changes by game hour", () => {
+  assert.equal(getCitizenActivity(2), "home");
+  assert.equal(getCitizenActivity(9), "work");
+  assert.equal(getCitizenActivity(19), "leisure");
+  assert.equal(getCitizenActivity(23), "home");
+});
+
+test("payroll is applied once per game day and bounded by treasury", () => {
+  const settlement = createStarterSettlement();
+  const first = advanceSettlement(settlement, 9, 0, 1000);
+  assert.equal(first.ok, true);
+  assert.equal(first.settlement.metrics.payrollEvents, 1);
+  assert.equal(first.settlement.treasury, 11941);
+  const second = advanceSettlement(first.settlement, 10, 0, 1100);
+  assert.equal(second.settlement.metrics.payrollEvents, 1);
+  assert.equal(second.settlement.treasury, 11941);
+  const nextDay = advanceSettlement(second.settlement, 9, 1, 25000);
+  assert.equal(nextDay.settlement.metrics.payrollEvents, 2);
+});
+
+test("summary is derived from validated settlement data", () => {
+  const summary = getSettlementSummary(STARTER_SETTLEMENT);
+  assert.deepEqual(
+    { population: summary.population, buildings: summary.buildings, roads: summary.roads },
+    { population: 4, buildings: 5, roads: 2 }
+  );
+});
+
+test("time cannot move backwards", () => {
+  const settlement = createStarterSettlement();
+  advanceSettlement(settlement, 8, 0, 2000);
+  const result = advanceSettlement(settlement, 8, 0, 1000);
+  assert.equal(result.ok, false);
+});
