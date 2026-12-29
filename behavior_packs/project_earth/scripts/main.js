@@ -1,0 +1,41 @@
+import { system, world } from "@minecraft/server";
+import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
+import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
+
+const PROJECT_VERSION = "0.1.0";
+let worldState;
+
+function log(message) {
+  console.warn("[PROJECT EARTH " + PROJECT_VERSION + "] " + message);
+}
+
+try {
+  worldState = loadWorldState(world);
+  registerSovereignControls(world);
+  log("Foundation systems initialised.");
+} catch (error) {
+  log("Startup failed safely: " + String(error));
+}
+
+system.runInterval(() => {
+  if (!worldState) return;
+  try {
+    for (const player of world.getAllPlayers()) {
+      recordPlayerRegion(worldState, player);
+      tickSovereignAbilities(player);
+    }
+  } catch (error) {
+    log("Runtime tick recovered from an error: " + String(error));
+  }
+}, 5);
+
+system.runInterval(() => {
+  if (!worldState) return;
+  try {
+    saveWorldState(world, worldState);
+  } catch (error) {
+    log("Periodic save failed; in-memory state retained: " + String(error));
+  }
+}, 200);
+
+world.afterEvents.worldLoad.subscribe(() => log("World load event received."));
