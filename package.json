@@ -1,9 +1,12 @@
 {
   "name": "project-earth-bedrock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Minecraft Bedrock Android civilisation simulation add-on",
-  "scripts": { "validate": "node tools/validate-project.mjs", "test": "npm run validate" },
+  "scripts": {
+    "validate": "node tools/validate-project.mjs",
+    "test": "npm run validate && node --test"
+  },
   "engines": { "node": ">=20" }
 }
