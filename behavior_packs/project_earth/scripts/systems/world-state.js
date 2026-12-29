@@ -5,7 +5,7 @@ const SCHEMA_VERSION = 2;
 const MAX_VISITED_REGIONS = 128;
 const MAX_SETTLEMENTS = 16;
 const REGION_SIZE = 256;
-const MAX_SERIALIZED_STATE_CHARS = 28000;
+const MAX_SERIALIZED_STATE_BYTES = 28000;
 
 function createDefaultState() {
   return {
@@ -68,11 +68,28 @@ export function loadWorldState(world) {
   }
 }
 
+function utf8ByteLength(value) {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff &&
+             index + 1 < value.length &&
+             value.charCodeAt(index + 1) >= 0xdc00 &&
+             value.charCodeAt(index + 1) <= 0xdfff) {
+      bytes += 4;
+      index += 1;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
 export function saveWorldState(world, state) {
   state.updatedAt = Date.now();
   const serialised = JSON.stringify(state);
-  if (serialised.length > MAX_SERIALIZED_STATE_CHARS) {
-    throw new Error("World state exceeds the safe storage budget; refusing to overwrite saved data.");
+  if (utf8ByteLength(serialised) > MAX_SERIALIZED_STATE_BYTES) {
+    throw new Error("World state exceeds the safe UTF-8 storage budget; refusing to overwrite saved data.");
   }
   world.setDynamicProperty(PROPERTY_KEY, serialised);
 }
