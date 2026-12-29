@@ -12,6 +12,8 @@ The first block family uses block JSON format version 1.21.80. Every block expli
 
 This pairing is required for custom blocks using those components from Bedrock 1.21.80 onward. The item representation separately declares `minecraft:item_visual` with its geometry and material instance. See the official [custom block tutorial](https://learn.microsoft.com/en-us/minecraft/creator/documents/addcustomdieblock?view=minecraft-bedrock-stable), [geometry component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_geometry?view=minecraft-bedrock-stable), and [material instances reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_material_instances).
 
+Each block declares the `construction` creative category so players can find it in the creative inventory. A localized English display name is provided for every identifier.
+
 The current implementation uses opaque full cubes only. It does not depend on experimental toggles, custom entity geometry, custom components, permutations, or Script API block placement.
 
 ## Namespaces and identifiers

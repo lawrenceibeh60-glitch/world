@@ -2,7 +2,10 @@
   "format_version": "1.21.80",
   "minecraft:block": {
     "description": {
-      "identifier": "earth:floral_tile"
+      "identifier": "earth:floral_tile",
+      "menu_category": {
+        "category": "construction"
+      }
     },
     "components": {
       "minecraft:geometry": "minecraft:geometry.full_block",

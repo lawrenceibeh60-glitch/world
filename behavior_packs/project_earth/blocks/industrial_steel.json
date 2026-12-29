@@ -2,7 +2,10 @@
   "format_version": "1.21.80",
   "minecraft:block": {
     "description": {
-      "identifier": "earth:industrial_steel"
+      "identifier": "earth:industrial_steel",
+      "menu_category": {
+        "category": "construction"
+      }
     },
     "components": {
       "minecraft:geometry": "minecraft:geometry.full_block",

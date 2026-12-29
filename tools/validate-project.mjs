@@ -12,7 +12,9 @@ const required = [
   "behavior_packs/project_earth/scripts/systems/civilisation-styles.js",
   "behavior_packs/project_earth/scripts/systems/sovereign.js",
   "resource_packs/project_earth/manifest.json",
-  "resource_packs/project_earth/textures/terrain_texture.json"
+  "resource_packs/project_earth/textures/terrain_texture.json",
+  "resource_packs/project_earth/texts/languages.json",
+  "resource_packs/project_earth/texts/en_US.lang"
 ];
 const errors = [];
 const warnings = [];
@@ -32,13 +34,12 @@ for (const path of required) await readRequired(path);
 const bp = await parseJson("behavior_packs/project_earth/manifest.json");
 const rp = await parseJson("resource_packs/project_earth/manifest.json");
 const terrain = await parseJson("resource_packs/project_earth/textures/terrain_texture.json");
+const languages = await parseJson("resource_packs/project_earth/texts/languages.json");
 const pkg = await parseJson("package.json");
 
 if (bp) {
   if (bp.format_version !== 2) errors.push("Behavior Pack manifest format_version must be 2.");
-  if (!bp.modules?.some((m) => m.type === "script" && m.entry === "scripts/main.js")) {
-    errors.push("Behavior Pack script module or entry point is missing.");
-  }
+  if (!bp.modules?.some((m) => m.type === "script" && m.entry === "scripts/main.js")) errors.push("Behavior Pack script module or entry point is missing.");
   const serverDependency = bp.dependencies?.find((d) => d.module_name === "@minecraft/server");
   if (serverDependency?.version !== "2.12.0") errors.push("Behavior Pack must pin stable @minecraft/server 2.12.0.");
   const resourceDependency = bp.dependencies?.find((d) => d.uuid);
@@ -55,6 +56,7 @@ if (rp) {
 if (bp && rp && JSON.stringify(bp.header?.version) !== JSON.stringify(rp.header?.version)) errors.push("Behavior Pack and Resource Pack versions must match.");
 if (bp && rp && JSON.stringify(bp.header?.min_engine_version) !== JSON.stringify(rp.header?.min_engine_version)) errors.push("Behavior Pack and Resource Pack minimum engine versions must match.");
 if (pkg?.scripts?.validate !== "node tools/validate-project.mjs") warnings.push("Unexpected validation script.");
+if (languages && !languages.includes("en_US")) errors.push("Resource pack languages.json must register en_US.");
 
 const jsonFiles = [];
 const jsFiles = [];
@@ -86,6 +88,7 @@ if (bp && terrain) {
   try { blockFiles = (await readdir(blockDir)).filter((name) => name.endsWith(".json")); }
   catch { errors.push("Custom block definitions directory is missing."); }
   const identifiers = new Set();
+  const lang = await readRequired("resource_packs/project_earth/texts/en_US.lang");
   for (const name of blockFiles) {
     const path = join(blockDir, name);
     try {
@@ -97,6 +100,7 @@ if (bp && terrain) {
       if (!/^earth:[a-z0-9_]+$/.test(id ?? "")) errors.push(name + ": invalid earth namespace identifier.");
       if (identifiers.has(id)) errors.push(name + ": duplicate block identifier " + id);
       identifiers.add(id);
+      if (block?.description?.menu_category?.category !== "construction") errors.push(name + ": block must be visible in the construction creative category.");
       if (components?.["minecraft:geometry"] !== "minecraft:geometry.full_block") errors.push(name + ": unsupported or missing full-block geometry.");
       const material = components?.["minecraft:material_instances"]?.["*"];
       if (!material?.texture) errors.push(name + ": missing wildcard material texture.");
@@ -105,6 +109,8 @@ if (bp && terrain) {
       const texture = terrain.texture_data?.[material?.texture]?.textures;
       if (typeof texture !== "string") errors.push(name + ": texture key is missing from terrain_texture.json.");
       else await access(join(rootPath, "resource_packs/project_earth", texture + ".png")).catch(() => errors.push(name + ": texture PNG not found at " + texture + ".png"));
+      const langKey = "tile." + id + ".name=";
+      if (!lang?.split(/\r?\n/).some((line) => line.startsWith(langKey))) errors.push(name + ": localized display name is missing.");
     } catch (error) { errors.push(name + ": custom block validation failed - " + error.message); }
   }
   if (blockFiles.length !== 6) warnings.push("Expected six starter custom blocks; found " + blockFiles.length + ".");
@@ -117,6 +123,6 @@ if (errors.length) {
 } else {
   console.log("PASS: " + jsonFiles.length + " pack JSON file(s) and " + jsFiles.length + " JavaScript file(s) checked.");
   console.log("PASS: Pack UUID, version, dependency and engine-version relationships are consistent.");
-  console.log("PASS: Custom block identifiers, geometry, item visuals and texture references are consistent.");
+  console.log("PASS: Custom block identifiers, creative categories, geometry, item visuals, localization and texture references are consistent.");
   console.log("NOTE: Static checks and Node tests do not prove Minecraft runtime or Android compatibility.");
 }

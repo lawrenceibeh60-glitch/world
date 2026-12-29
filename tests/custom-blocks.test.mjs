@@ -6,14 +6,15 @@ import { join } from "node:path";
 const root = process.cwd();
 const bp = join(root, "behavior_packs/project_earth");
 const rp = join(root, "resource_packs/project_earth");
+const ids = ["future_panel", "medieval_stone", "floral_tile", "classical_marble", "coastal_timber", "industrial_steel"];
 
-test("all six initial custom block definitions are valid full-cube blocks", async () => {
-  const ids = ["future_panel", "medieval_stone", "floral_tile", "classical_marble", "coastal_timber", "industrial_steel"];
+test("all six initial custom block definitions are valid full-cube construction blocks", async () => {
   for (const id of ids) {
     const file = join(bp, "blocks", id + ".json");
     const doc = JSON.parse(await readFile(file, "utf8"));
     assert.equal(doc.format_version, "1.21.80", id);
     assert.equal(doc["minecraft:block"].description.identifier, "earth:" + id, id);
+    assert.equal(doc["minecraft:block"].description.menu_category.category, "construction", id);
     const components = doc["minecraft:block"].components;
     assert.equal(components["minecraft:geometry"], "minecraft:geometry.full_block", id);
     assert.ok(components["minecraft:material_instances"]["*"], id);
@@ -23,7 +24,7 @@ test("all six initial custom block definitions are valid full-cube blocks", asyn
 
 test("each custom block material points to an existing terrain texture and PNG", async () => {
   const terrain = JSON.parse(await readFile(join(rp, "textures/terrain_texture.json"), "utf8"));
-  for (const id of ["future_panel", "medieval_stone", "floral_tile", "classical_marble", "coastal_timber", "industrial_steel"]) {
+  for (const id of ids) {
     const doc = JSON.parse(await readFile(join(bp, "blocks", id + ".json"), "utf8"));
     const textureKey = doc["minecraft:block"].components["minecraft:material_instances"]["*"].texture;
     assert.ok(terrain.texture_data[textureKey], "Missing terrain texture key: " + textureKey);
@@ -33,8 +34,14 @@ test("each custom block material points to an existing terrain texture and PNG",
   }
 });
 
+test("all six blocks have localized names", async () => {
+  const languages = JSON.parse(await readFile(join(rp, "texts/languages.json"), "utf8"));
+  const lang = await readFile(join(rp, "texts/en_US.lang"), "utf8");
+  assert.ok(languages.includes("en_US"));
+  for (const id of ids) assert.match(lang, new RegExp("^tile\\.earth:" + id + "\\.name=.+$", "m"));
+});
+
 test("custom block identifiers are unique and remain inside earth namespace", async () => {
-  const ids = ["future_panel", "medieval_stone", "floral_tile", "classical_marble", "coastal_timber", "industrial_steel"];
   const found = [];
   for (const id of ids) {
     const doc = JSON.parse(await readFile(join(bp, "blocks", id + ".json"), "utf8"));
