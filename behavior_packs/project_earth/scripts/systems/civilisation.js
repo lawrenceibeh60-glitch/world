@@ -37,6 +37,13 @@ const ROLE_PAY = Object.freeze({
   administrator: 18
 });
 
+const ROLE_DAILY_OUTPUT = Object.freeze({
+  farmer: 22,
+  merchant: 28,
+  craftsworker: 24,
+  administrator: 0
+});
+
 function validId(value) {
   return typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,47}$/.test(value);
 }
@@ -101,7 +108,9 @@ export function validateSettlement(input) {
     lastPaidDay: clampInteger(input.lastPaidDay, -1, Number.MAX_SAFE_INTEGER, -1),
     metrics: {
       simulationSteps: clampInteger(input.metrics?.simulationSteps, 0, Number.MAX_SAFE_INTEGER, 0),
-      payrollEvents: clampInteger(input.metrics?.payrollEvents, 0, Number.MAX_SAFE_INTEGER, 0)
+      payrollEvents: clampInteger(input.metrics?.payrollEvents, 0, Number.MAX_SAFE_INTEGER, 0),
+      revenueGenerated: clampInteger(input.metrics?.revenueGenerated, 0, MAX_TREASURY, 0),
+      payrollPaid: clampInteger(input.metrics?.payrollPaid, 0, MAX_TREASURY, 0)
     }
   };
 }
@@ -129,20 +138,30 @@ export function advanceSettlement(input, gameHour, gameDay, tick) {
   }
 
   if (Number.isInteger(gameDay) && gameDay > settlement.lastPaidDay) {
+    let grossOutput = 0;
     let payroll = 0;
-    for (const citizen of settlement.citizens) payroll += ROLE_PAY[citizen.role];
+    for (const citizen of settlement.citizens) {
+      grossOutput += ROLE_DAILY_OUTPUT[citizen.role];
+      payroll += ROLE_PAY[citizen.role];
+    }
+    settlement.treasury = Math.min(MAX_TREASURY, settlement.treasury + grossOutput);
     const affordablePayroll = Math.min(payroll, settlement.treasury);
     settlement.treasury -= affordablePayroll;
-    if (payroll > 0 && affordablePayroll < payroll) {
-      const ratio = affordablePayroll / payroll;
-      for (const citizen of settlement.citizens) {
-        citizen.wallet += Math.floor(ROLE_PAY[citizen.role] * ratio);
-      }
-    } else {
-      for (const citizen of settlement.citizens) citizen.wallet += ROLE_PAY[citizen.role];
+    const paymentRatio = payroll > 0 ? affordablePayroll / payroll : 0;
+    for (const citizen of settlement.citizens) {
+      const payment = Math.floor(ROLE_PAY[citizen.role] * paymentRatio);
+      citizen.wallet = Math.min(MAX_TREASURY, citizen.wallet + payment);
     }
     settlement.lastPaidDay = gameDay;
     settlement.metrics.payrollEvents += 1;
+    settlement.metrics.revenueGenerated = Math.min(
+      MAX_TREASURY,
+      settlement.metrics.revenueGenerated + grossOutput
+    );
+    settlement.metrics.payrollPaid = Math.min(
+      MAX_TREASURY,
+      settlement.metrics.payrollPaid + affordablePayroll
+    );
   }
 
   settlement.lastSimulatedTick = tick;
