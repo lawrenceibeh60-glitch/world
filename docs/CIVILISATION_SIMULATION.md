@@ -18,13 +18,13 @@ The script reads the world's game hour and day, and the world's absolute tick co
 Daily output is assigned by occupation in this prototype:
 - Farmer: 22 value units
 - Merchant: 28 value units
-- Craftsworker: 24 value units
+- Artisan: 24 value units
 - Administrator: 0 value units
 
 Daily wages:
 - Farmer: 12
 - Merchant: 14
-- Craftsworker: 15
+- Artisan: 15
 - Administrator: 18
 
 Output is credited to the settlement treasury before payroll. If the treasury cannot cover all wages, payments are proportionally reduced. Treasury and citizen wallets are bounded. This is a transparent simulation ledger, not a full item market, inventory economy or real-time trading system.
