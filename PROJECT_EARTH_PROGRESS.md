@@ -1,7 +1,7 @@
 # PROJECT EARTH — Progress Ledger
 
 Last updated: 2026-12-29
-Current release line: 0.3.1 — player-first foundation and first architectural materials
+Current release line: 0.3.1 — player-first foundation, architectural materials and property foundation
 Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
 ## Status definitions
@@ -26,6 +26,10 @@ Never promote a feature to a stronger status without evidence.
 | Versioned persistent world state | IMPLEMENTED | Schema v3 |
 | Schema v1/v2 migration | IMPLEMENTED | Region history retained; legacy settlement/citizen data discarded |
 | Bounded player-region tracking | IMPLEMENTED | Max 128 retained records |
+| Player-owned land claims | IMPLEMENTED | 16×16 chunk-aligned plots; max 96 claims per world and 6 per player |
+| Build/break protection | IMPLEMENTED | Server-side before-event cancellation for untrusted players |
+| Trusted plot builders | IMPLEMENTED | Owner-managed online-player trust list; max 12 per plot |
+| Property persistence | IMPLEMENTED | Schema v4; bounded and sanitised claim records |
 | Ambient citizen/NPC simulation | REMOVED | Runtime and persistence removed |
 | Six civilisation style definitions | IMPLEMENTED | Data-driven style registry |
 | Six original 64×64 material textures | IMPLEMENTED | Original pixel-art tiles; in-game seam and lighting review pending |
@@ -51,8 +55,8 @@ Never promote a feature to a stronger status without evidence.
 | Stairs, wall mouldings and façade geometry | PLANNED |
 | Doors, windows, furniture and street fixtures | PLANNED |
 | Six reference buildings and interiors | PLANNED |
-| Protected player-triggered building placement | PLANNED |
-| Player property and ownership | PLANNED |
+| Protected player-triggered building placement | PARTIALLY IMPLEMENTED | Property protection foundation is live; protected blueprint placement remains planned |
+| Player property and ownership | IMPLEMENTED | Chunk-aligned owner claims, build protection and trusted builders; in-game test pending |
 | Player-operated businesses and economy | PLANNED |
 | Player employment and trade | PLANNED |
 | Roads, transit and public infrastructure | PLANNED |
