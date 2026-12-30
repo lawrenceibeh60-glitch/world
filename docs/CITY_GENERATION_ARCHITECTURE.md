@@ -1,0 +1,47 @@
+# Project Earth — Metropolitan City Generation Architecture
+
+## Design target
+
+Project Earth is planned as six distinct city districts in one connected metropolitan region, not one uniform city divided into themed neighbourhoods. The default plan exceeds the 100,000-block ground-footprint target. The planner is configurable for larger districts.
+
+## Six city identities
+
+- Futuristic: high-rise skyline, civic technology campus, elevated transport and dense downtown.
+- Medieval: fortified historic core, castle/keep landmark, market streets and outer residential wards.
+- Floral: botanical institutions, garden neighbourhoods, greenhouses, woodland and landscaped public realm.
+- Classical: monumental civic centre, colonnaded avenues, public squares, amphitheatre-style landmark and formal gardens.
+- Coastal: harbour, marina, waterfront promenade, docks, beaches and coastal neighbourhoods.
+- Industrial: factory campus, logistics yards, warehouses, rail freight and engineering landmarks.
+
+Each city needs its own street hierarchy, skyline silhouette, building grammar, materials, public spaces and signature landmark.
+
+## Metropolitan structure
+
+The current pure planner lays out six separate 192×192-block district footprints in a 3-by-2 arrangement. Planned corridors connect them, with reserved transit width. It returns exact district bounds, centres, corridor bounds, dimensions and a ground-area estimate. District size and corridor dimensions can be increased within bounded limits.
+
+This is a planning foundation only. It does not terraform terrain, place roads, create buildings, or register a player command yet.
+
+## Generation pipeline to implement
+
+1. Survey and approve a target region. Reject protected claims, occupied builds and unsuitable terrain unless an explicit safe policy is selected.
+2. Generate and persist a deterministic master plan and seed.
+3. Produce a road and transit graph with intersections, bridges and terrain-aware route alternatives.
+4. Reserve parcels for landmarks, civic spaces, residential blocks, commerce, industry, parks and utilities.
+5. Generate buildings from style-specific modular grammars and curated landmark blueprints.
+6. Generate terrain transitions, forests, gardens, waterfronts and public-space detailing.
+7. Schedule bounded chunk/region work, persist checkpoints, and support pause/resume/cancel.
+8. Validate the completed plan and report skipped or failed parcels.
+
+## Scale and performance rules
+
+- Never attempt to place the entire metropolis in one tick or one command callback.
+- Build incrementally with a strict per-tick placement budget and chunk-aware scheduling.
+- Persist deterministic plan data and progress checkpoints so interrupted jobs can resume.
+- Keep player-built areas protected; do not silently clear a huge rectangular region.
+- Preflight each bounded construction section and report partial completion accurately.
+- Treat render distance as a viewing setting, not as a guarantee of generation throughput.
+- Benchmark on Bedrock Android and the intended multiplayer server before choosing default batch sizes.
+
+## Current implementation status
+
+Implemented in this milestone: a pure, deterministic six-district footprint planner and automated unit tests. The existing `/earth:build` command still only builds small prototype structures in claimed plots. No full-city generation command exists yet. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
