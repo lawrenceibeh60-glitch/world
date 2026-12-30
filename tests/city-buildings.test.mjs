@@ -10,7 +10,7 @@ test("creates bounded, style-specific buildings for every district",()=>{
   const parcel=layout.parcels.find(p=>p.type==="landmark")??layout.parcels[0];
   const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:80,z:parcel.bounds.z});
   assert.ok(blocks&&blocks.length>100);assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
-  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace"]);
+  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace","minecraft:light_blue_stained_glass_pane","minecraft:stone_brick_stairs","minecraft:iron_bars","minecraft:lightning_rod"]);
   assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&(b.typeId.startsWith("earth:")||vanilla.has(b.typeId))));
   assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
  }
@@ -70,4 +70,19 @@ test("occupied building interiors receive programme-specific vanilla fixtures",(
  assert.ok(ids.has("minecraft:crafting_table"));
  assert.ok(ids.has("minecraft:barrel"));
  assert.ok(ids.has("minecraft:lantern"));
+});
+
+test("detailed building pass adds glazed façades, circulation and programme roof details",()=>{
+ const plan=createCityPlan({x:0,z:0});
+ const residentialDistrict=plan.districts.find(d=>d.id==="coastal");
+ const residential=createDistrictLayout(residentialDistrict,77).parcels.find(p=>p.type==="residential");
+ const residentialBlocks=createCityBuildingBlueprint("coastal",residential,{x:0,y:64,z:0});
+ const residentialIds=new Set(residentialBlocks.map(b=>b.typeId));
+ assert.ok(residentialIds.has("minecraft:light_blue_stained_glass_pane"));
+ assert.ok(residentialIds.has("minecraft:stone_brick_stairs"));
+ assert.ok(residentialIds.has("minecraft:iron_bars"));
+ const civicDistrict=plan.districts.find(d=>d.id==="classical");
+ const civic=createDistrictLayout(civicDistrict,77).parcels.find(p=>p.type==="civic");
+ const civicIds=new Set(createCityBuildingBlueprint("classical",civic,{x:0,y:64,z:0}).map(b=>b.typeId));
+ assert.ok(civicIds.has("minecraft:lightning_rod"));
 });
