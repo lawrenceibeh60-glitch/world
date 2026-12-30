@@ -68,6 +68,19 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
    ring(blocks,seen,o,width,depth,y+1,p.trim);
   }
  }
+ // Simple interior fit-out: room dividers, clear doorways and ceiling lights.
+ for(let floor=1;floor<height;floor+=5){
+  const wallTop=Math.min(height-1,floor+3);
+  const midX=Math.floor(width/2),midZ=Math.floor(depth/2);
+  for(let y=floor;y<=wallTop;y++){
+   for(let z=2;z<depth-2;z++)if(Math.abs(z-midZ)>1)add(blocks,seen,o.x+midX,o.y+y,o.z+z,p.base);
+   for(let x=2;x<width-2;x++)if(Math.abs(x-midX)>1)add(blocks,seen,o.x+x,o.y+y,o.z+midZ,p.base);
+  }
+  for(const [lx,lz] of [[Math.max(2,Math.floor(width/4)),Math.max(2,Math.floor(depth/4))],[Math.min(width-3,Math.floor(width*3/4)),Math.min(depth-3,Math.floor(depth*3/4))]]){
+   const lightY=Math.min(height-1,floor+4);
+   add(blocks,seen,o.x+lx,o.y+lightY,o.z+lz,"minecraft:sea_lantern");
+  }
+ }
  // Architectural corner piers and a continuous crown cornice.
  for(const [x,z] of [[1,1],[width-2,1],[1,depth-2],[width-2,depth-2]])
   for(let y=1;y<=height+2;y++)if(y%5!==0)add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
