@@ -59,7 +59,7 @@ export function tickCityRoadJob(world,system,state){
   let placed=0,skipped=0;
   for(const cell of batch.cells){
    let surface=null;
-   for(let y=job.origin.y+8;y>=job.origin.y-8;y--){
+   for(let y=job.origin.y+16;y>=job.origin.y-16;y--){
     const probe=dim.getBlock({x:cell.x,y,z:cell.z});
     if(!probe)throw new Error("A required terrain chunk is not loaded at "+cell.x+", "+cell.z+". Move closer and resume.");
     const id=probe.typeId;
