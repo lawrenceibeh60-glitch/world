@@ -27,7 +27,7 @@ export function createDistrictLayout(district, seed=1, blockSize=32){
     const edge=cx===0||rz===0||cx===cols-1||rz===rows-1;
     const h=hash(seed,cx,rz,district.id);
     let type=program[h%program.length];
-    if((cx===Math.floor(cols/2)&&rz===Math.floor(rows/2))||h%41===0) type="landmark";
+    if((cx===1&&rz===1)||h%41===0) type="landmark";
     if(type==="park"&&edge&&h%3===0) type="park";
     const height=type==="landmark"?(district.id==="futuristic"?48:district.id==="classical"?32:district.id==="medieval"?28:district.id==="industrial"?24:20):type==="residential"?12+(h%13):type==="commercial"?16+(h%17):type==="civic"?18+(h%12):type==="utility"?10+(h%9):0;
     parcels.push(Object.freeze({id:district.id+"-"+cx+"-"+rz,districtId:district.id,gridX:cx,gridZ:rz,type,bounds:rect(x,z,size-8,size-8),height,variant:h%6,seed:h}));
