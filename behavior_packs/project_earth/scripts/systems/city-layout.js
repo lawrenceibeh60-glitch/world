@@ -44,6 +44,11 @@ export function createRoadNetwork(plan){
     roads.push(Object.freeze({districtId:district.id,axis:"z",coordinate:district.centre.x,start:b.minZ+8,end:b.maxZ-8,width:ROAD_TYPES.boulevard}));
     roads.push(Object.freeze({districtId:district.id,axis:"x",coordinate:district.centre.z,start:b.minX+8,end:b.maxX-8,width:ROAD_TYPES.boulevard}));
   }
+  for(const corridor of plan.corridors){
+    const b=corridor.bounds;
+    if(corridor.id.startsWith("north-south")) roads.push(Object.freeze({districtId:"metropolitan",axis:"z",coordinate:b.minX+Math.floor(b.width/2),start:b.minZ,end:b.maxZ,width:ROAD_TYPES.boulevard}));
+    else roads.push(Object.freeze({districtId:"metropolitan",axis:"x",coordinate:b.minZ+Math.floor(b.depth/2),start:b.minX,end:b.maxX,width:ROAD_TYPES.boulevard}));
+  }
   return Object.freeze(roads);
 }
 export function summariseCityLayout(plan, seed=1){
