@@ -15,7 +15,16 @@ export function classifyRoadSurface(samples, originY) {
  }
  if(groundY===null)return null;
  const bridge=waterlineY!==null&&waterlineY>groundY;
- return {groundY,waterlineY,bridge,deckY:bridge?waterlineY+2:groundY+1};
+ const byY=new Map(samples.filter(sample=>sample&&Number.isInteger(sample.y)).map(sample=>[sample.y,sample.typeId]));
+ const natural=id=>typeof id==="string"&&(
+  id==="minecraft:stone"||id==="minecraft:granite"||id==="minecraft:diorite"||id==="minecraft:andesite"||
+  id==="minecraft:deepslate"||id==="minecraft:cobblestone"||id==="minecraft:dirt"||id==="minecraft:coarse_dirt"||
+  id==="minecraft:grass_block"||id==="minecraft:gravel"||id==="minecraft:tuff"||id==="minecraft:calcite"||
+  id==="minecraft:sandstone"||id==="minecraft:red_sandstone"||id==="minecraft:clay"||id==="minecraft:mud"
+ );
+ const tunnel=!bridge&&groundY>originY+5&&natural(byY.get(originY))&&
+  natural(byY.get(originY+1))&&natural(byY.get(originY+2))&&natural(byY.get(originY+3));
+ return {groundY,waterlineY,bridge,tunnel,deckY:bridge?waterlineY+2:tunnel?originY:groundY+1};
 }
 export function createRoadJob(origin, dimensionId, seed=1){
  if(!origin||![origin.x,origin.y,origin.z].every(Number.isInteger)||typeof dimensionId!=="string") return null;
