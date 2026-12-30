@@ -1,5 +1,5 @@
 const PROPERTY_KEY = "earth:world_state";
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const MAX_VISITED_REGIONS = 128;
 const REGION_SIZE = 256;
 const MAX_SERIALIZED_STATE_BYTES = 28000;
@@ -11,13 +11,14 @@ function createDefaultState() {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     visitedRegions: {},
+    claims: {},
     metrics: { regionVisits: 0 }
   };
 }
 
 function sanitiseState(candidate) {
   if (!candidate || typeof candidate !== "object" ||
-      ![1, 2, SCHEMA_VERSION].includes(candidate.schemaVersion)) {
+      ![1, 2, 3, SCHEMA_VERSION].includes(candidate.schemaVersion)) {
     return createDefaultState();
   }
 
@@ -31,6 +32,22 @@ function sanitiseState(candidate) {
           visits: Number.isFinite(value.visits) ? Math.max(1, Math.floor(value.visits)) : 1
         };
       }
+    }
+  }
+
+  if (candidate.claims && typeof candidate.claims === "object" && !Array.isArray(candidate.claims)) {
+    for (const [key, claim] of Object.entries(candidate.claims).slice(0, 96)) {
+      if (!claim || typeof claim.ownerId !== "string" || typeof claim.ownerName !== "string" ||
+          typeof claim.dimensionId !== "string" || !Number.isInteger(claim.chunkX) || !Number.isInteger(claim.chunkZ)) continue;
+      state.claims[key] = {
+        ownerId: claim.ownerId.slice(0, 128),
+        ownerName: claim.ownerName.slice(0, 64),
+        dimensionId: claim.dimensionId.slice(0, 64),
+        chunkX: claim.chunkX,
+        chunkZ: claim.chunkZ,
+        trusted: Array.isArray(claim.trusted) ? [...new Set(claim.trusted.filter((id) => typeof id === "string").map((id) => id.slice(0, 128)))].slice(0, 12) : [],
+        createdAt: Number.isFinite(claim.createdAt) ? claim.createdAt : Date.now()
+      };
     }
   }
 
