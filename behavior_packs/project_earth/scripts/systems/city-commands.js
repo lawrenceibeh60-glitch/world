@@ -86,12 +86,16 @@ export function tickCityRoadJob(world,system,state){
     for(const clearance of tunnelClearance)clearance.setType("minecraft:air");
    }
    const edge=Math.abs(cell.across)===Math.floor(cell.width/2);
+   const roadEdge=Math.abs(cell.across)===Math.floor((cell.roadwayWidth??cell.width)/2);
+   const sidewalk=cell.mode!=="transit"&&Math.abs(cell.across)>Math.floor((cell.roadwayWidth??cell.width)/2);
    let type="minecraft:gray_concrete";
    if(cell.mode==="transit"){
     type=edge?"minecraft:polished_andesite":"minecraft:light_gray_concrete";
     if(Math.abs(cell.across)===1)type="minecraft:rail";
     if(cell.across===0)type="minecraft:yellow_concrete";
-   }else if(edge)type="minecraft:stone_bricks";
+   }else if(sidewalk)type="minecraft:smooth_stone";
+   else if(roadEdge)type="minecraft:stone_bricks";
+   else if(cell.along%32>=14&&cell.along%32<=17)type="minecraft:white_concrete";
    else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
    if(cell.mode==="transit"&&Math.abs(cell.across)===1){
     target.setPermutation(BlockPermutation.resolve("minecraft:rail",{rail_direction:cell.axis==="x"?1:0}));
@@ -104,7 +108,7 @@ export function tickCityRoadJob(world,system,state){
     if(tunnelLight.typeId==="minecraft:air"){tunnelLight.setType("minecraft:sea_lantern");placed++;}
    }
    // Water crossings become raised bridge decks with supports only through water.
-   if(surface.bridge&&edge){
+   if(surface.bridge&&roadEdge){
     for(let supportY=surface.groundY+1;supportY<y;supportY++){
      const support=dim.getBlock({x:cell.x,y:supportY,z:cell.z});
      if(!support)throw new Error("Bridge support chunk is not loaded.");
