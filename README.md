@@ -31,6 +31,32 @@ Example build commands:\n\n```text\n/earth:build classical house\n/earth:build c
 - This is currently a planning subsystem, not a finished city builder. Terrain survey, road/transit routing, parcel generation, detailed buildings, landscaping, persistence, resumable placement and the `/earth:city` command remain to be implemented.
 - See `docs/CITY_GENERATION_ARCHITECTURE.md` for the generation architecture and safety/performance rules.
 
+## City generation engine — first executable milestone
+
+The first city-generation subsystem is now present in the behavior pack:
+
+- Deterministic six-city district layout with style-specific parcel allocations for landmarks, civic buildings, homes, commerce, parks and utilities.
+- Internal street grids and metropolitan boulevard corridors connecting the six district footprints.
+- `/earth:city plan` reports the proposed metropolitan footprint and district parcel counts without changing the world.
+- `/earth:city roads` starts the first physical construction pass. It places a simple gray-concrete road foundation only into air blocks directly above solid ground, in bounded batches of 48 block checks per tick.
+- `/earth:city status`, `/earth:city pause`, `/earth:city resume` and `/earth:city cancel` manage the road job. Cancelling does not remove blocks already placed.
+- Road job progress is stored in world state so it can resume after a world reload. If a required chunk is unavailable, the job pauses instead of advancing past unloaded work.
+
+Important limits: the road pass is a first infrastructure prototype, not the completed metropolis. It does not flatten terrain, build bridges/tunnels, create transit rails, place buildings, furnish interiors, generate forests or gardens, or guarantee continuous roads across steep/uneven terrain. Positions with non-air targets, unsupported liquids or no solid ground are skipped. The road material is currently gray concrete. Real district architecture and landscape construction remain subsequent engine layers. Runtime behaviour must be tested in the target Bedrock Android/server version.
+
+Example:
+
+```text
+/earth:city plan
+/earth:city roads
+/earth:city status
+/earth:city pause
+/earth:city resume
+/earth:city cancel
+```
+
+See `docs/CITY_GENERATION_ARCHITECTURE.md` for the full design target and staged implementation.
+
 ## Civilisation styles
 
 The six design families are:
