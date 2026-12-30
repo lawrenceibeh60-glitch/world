@@ -97,9 +97,13 @@ export function tickCityRoadJob(world,system,state){
    }
    // Transit stops: raised platforms, lighting and a visible station marker.
    if(cell.mode==="transit"&&cell.across===0&&cell.along%64===32){
-    for(let offset=-2;offset<=2;offset++){
+    for(const offset of [-4,-3,3,4]){
      const platform=dim.getBlock({x:cell.x+(cell.axis==="z"?offset:0),y,z:cell.z+(cell.axis==="x"?offset:0)});
-     if(platform&&platform.typeId==="minecraft:air"){platform.setType("minecraft:stone_bricks");placed++;}
+     if(!platform)throw new Error("Transit platform chunk is not loaded.");
+     if(platform.typeId==="minecraft:air"){platform.setType("minecraft:stone_bricks");placed++;}
+     const light=dim.getBlock({x:cell.x+(cell.axis==="z"?offset:0),y:y+2,z:cell.z+(cell.axis==="x"?offset:0)});
+     if(!light)throw new Error("Transit platform lighting chunk is not loaded.");
+     if(light.typeId==="minecraft:air"){light.setType("minecraft:sea_lantern");placed++;}
     }
     const canopy=dim.getBlock({x:cell.x,y:y+3,z:cell.z});
     if(!canopy)throw new Error("Transit station chunk is not loaded.");
