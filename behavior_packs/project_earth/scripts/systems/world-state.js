@@ -7,7 +7,7 @@ const MAX_SERIALIZED_STATE_BYTES = 28000;
 function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
-    projectVersion: "0.3.0",
+    projectVersion: "0.3.1",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     visitedRegions: {},
