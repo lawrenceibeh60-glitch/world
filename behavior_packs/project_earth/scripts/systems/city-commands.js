@@ -58,14 +58,40 @@ export function tickCityRoadJob(world,system,state){
   const dim=world.getDimension(job.dimensionId),batch=getRoadJobBatch(job,CITY_ROAD_BLOCKS_PER_TICK);
   let placed=0,skipped=0;
   for(const cell of batch.cells){
-   const x=cell.x,y=job.origin.y,z=cell.z,target=dim.getBlock({x,y,z}),below=dim.getBlock({x,y:y-1,z});
-   if(!target||!below)throw new Error("A required chunk is not loaded. Move closer and resume.");
-   if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x,z})||target.typeId!=="minecraft:air"||below.typeId==="minecraft:air"||below.typeId.includes("water")||below.typeId.includes("lava")){skipped++;continue;}
-   target.setType("minecraft:gray_concrete");placed++;
+   let surface=null;
+   for(let y=job.origin.y+8;y>=job.origin.y-8;y--){
+    const probe=dim.getBlock({x:cell.x,y,z:cell.z});
+    if(!probe)throw new Error("A required terrain chunk is not loaded at "+cell.x+", "+cell.z+". Move closer and resume.");
+    const id=probe.typeId;
+    if(id==="minecraft:air"||id.includes("water")||id.includes("lava")||id.includes("leaves")||id.includes("grass"))continue;
+    surface={y,block:probe};break;
+   }
+   if(!surface){skipped++;continue;}
+   const y=surface.y+1;
+   const target=dim.getBlock({x:cell.x,y,z:cell.z});
+   if(!target)throw new Error("A required road surface chunk is not loaded.");
+   if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x:cell.x,z:cell.z})||target.typeId!=="minecraft:air"){skipped++;continue;}
+   const edge=Math.abs(cell.across)===Math.floor(cell.width/2);
+   let type="minecraft:gray_concrete";
+   if(cell.mode==="transit"){
+    type=edge?"minecraft:polished_andesite":"minecraft:light_gray_concrete";
+    if(cell.across===0)type="minecraft:yellow_concrete";
+   }else if(edge)type="minecraft:stone_bricks";
+   else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
+   target.setType(type);placed++;
+   // Street furniture is sparse and only placed into verified air.
+   if(cell.mode!=="transit"&&edge&&cell.along%16===8){
+    for(let h=1;h<=4;h++){
+     const lamp=dim.getBlock({x:cell.x,y:y+h,z:cell.z});
+     if(!lamp)throw new Error("Streetlight chunk is not loaded.");
+     if(lamp.typeId!=="minecraft:air")break;
+     lamp.setType(h===4?"minecraft:sea_lantern":"minecraft:iron_block");placed++;
+    }
+   }
   }
   advanceRoadJob(job,batch,placed,skipped);
-  if(job.status==="completed")for(const player of world.getAllPlayers())if(player.dimension.id===job.dimensionId)tell(player,"Road foundation pass completed. "+job.placed+" blocks placed; "+job.skipped+" skipped. This is not the finished metropolis.");
- }catch(error){job.status="paused";job.lastError=String(error).slice(0,180);job.updatedAt=Date.now();for(const player of world.getAllPlayers())if(player.dimension.id===job.dimensionId)tell(player,"Road job paused safely: "+job.lastError);}
+  if(job.status==="completed")for(const player of world.getAllPlayers())if(player.dimension.id===job.dimensionId)tell(player,"Terrain-adaptive road and transit foundation pass completed. "+job.placed+" blocks placed; "+job.skipped+" positions skipped. This is the infrastructure foundation, not the final city.");
+ }catch(error){job.status="paused";job.lastError=String(error).slice(0,180);job.updatedAt=Date.now();for(const player of world.getAllPlayers())if(player.dimension.id===job.dimensionId)tell(player,"Road/transit job paused safely: "+job.lastError);}
 }
 
 export function tickCityBuildingJob(world,system,state){
