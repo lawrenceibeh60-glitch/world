@@ -47,8 +47,15 @@ export function createRoadNetwork(plan){
   }
   for(const corridor of plan.corridors){
     const b=corridor.bounds;
-    if(corridor.id.startsWith("north-south")) roads.push(Object.freeze({districtId:"metropolitan",axis:"z",coordinate:b.minX+Math.floor(b.width/2),start:b.minZ,end:b.maxZ,width:ROAD_TYPES.boulevard}));
-    else roads.push(Object.freeze({districtId:"metropolitan",axis:"x",coordinate:b.minZ+Math.floor(b.depth/2),start:b.minX,end:b.maxX,width:ROAD_TYPES.boulevard}));
+    if(corridor.id.startsWith("north-south")) {
+      const centre=b.minX+Math.floor(b.width/2);
+      roads.push(Object.freeze({districtId:"metropolitan",axis:"z",coordinate:centre-5,start:b.minZ,end:b.maxZ,width:ROAD_TYPES.boulevard,mode:"boulevard"}));
+      roads.push(Object.freeze({districtId:"metropolitan",axis:"z",coordinate:centre+5,start:b.minZ,end:b.maxZ,width:ROAD_TYPES.transit,mode:"transit"}));
+    } else {
+      const centre=b.minZ+Math.floor(b.depth/2);
+      roads.push(Object.freeze({districtId:"metropolitan",axis:"x",coordinate:centre-5,start:b.minX,end:b.maxX,width:ROAD_TYPES.boulevard,mode:"boulevard"}));
+      roads.push(Object.freeze({districtId:"metropolitan",axis:"x",coordinate:centre+5,start:b.minX,end:b.maxX,width:ROAD_TYPES.transit,mode:"transit"}));
+    }
   }
   return Object.freeze(roads);
 }
