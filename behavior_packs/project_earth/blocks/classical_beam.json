@@ -1,0 +1,53 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "earth:classical_beam",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.pe_arch_beam",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "pe_classical_marble",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.pe_arch_beam",
+        "material_instances": {
+          "*": {
+            "texture": "pe_classical_marble",
+            "render_method": "opaque"
+          }
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          5,
+          -3
+        ],
+        "size": [
+          16,
+          6,
+          6
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          5,
+          -3
+        ],
+        "size": [
+          16,
+          6,
+          6
+        ]
+      }
+    }
+  }
+}
