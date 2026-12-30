@@ -77,7 +77,7 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
    for(let x=2;x<width-2;x++)if(Math.abs(x-midX)>1)add(blocks,seen,o.x+x,o.y+y,o.z+midZ,p.base);
   }
   for(const [lx,lz] of [[Math.max(2,Math.floor(width/4)),Math.max(2,Math.floor(depth/4))],[Math.min(width-3,Math.floor(width*3/4)),Math.min(depth-3,Math.floor(depth*3/4))]]){
-   const lightY=Math.min(height-1,floor+4);
+   const lightY=Math.min(height-1,floor+3);
    add(blocks,seen,o.x+lx,o.y+lightY,o.z+lz,"minecraft:sea_lantern");
   }
  }
