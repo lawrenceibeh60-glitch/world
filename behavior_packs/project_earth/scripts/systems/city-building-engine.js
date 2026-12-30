@@ -20,6 +20,14 @@ function buildingParcels(job) {
     const layout=createDistrictLayout(district,job.seed);
     for (const parcel of layout.parcels) all.push({districtId:district.id,parcel});
   }
+  // Build parcels nearest the start first; later parcels remain resumable as players travel.
+  all.sort((a,b)=>{
+    const ax=a.parcel.bounds.x+a.parcel.bounds.width/2-job.origin.x;
+    const az=a.parcel.bounds.z+a.parcel.bounds.depth/2-job.origin.z;
+    const bx=b.parcel.bounds.x+b.parcel.bounds.width/2-job.origin.x;
+    const bz=b.parcel.bounds.z+b.parcel.bounds.depth/2-job.origin.z;
+    return (ax*ax+az*az)-(bx*bx+bz*bz);
+  });
   return all;
 }
 
