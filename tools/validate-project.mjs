@@ -20,6 +20,40 @@ const required = [
 ];
 const errors = [];
 const warnings = [];
+function pngCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc & 1) ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function validateTexturePng(png) {
+  const signature = Buffer.from([137,80,78,71,13,10,26,10]);
+  if (png.length < 57 || !png.subarray(0,8).equals(signature)) throw new Error("invalid PNG signature or truncated file");
+  let offset = 8, width = 0, height = 0, bitDepth = -1, colorType = -1, ended = false;
+  const idat = [];
+  while (offset + 12 <= png.length) {
+    const length = png.readUInt32BE(offset);
+    if (length > png.length - offset - 12) throw new Error("PNG chunk exceeds file bounds");
+    const type = png.toString("ascii", offset + 4, offset + 8);
+    const dataStart = offset + 8, dataEnd = dataStart + length;
+    if (png.readUInt32BE(dataEnd) !== pngCrc32(png.subarray(offset + 4, dataEnd))) throw new Error("invalid " + type + " chunk CRC");
+    if (type === "IHDR") {
+      if (length !== 13 || offset !== 8) throw new Error("invalid PNG IHDR");
+      width = png.readUInt32BE(dataStart); height = png.readUInt32BE(dataStart + 4);
+      bitDepth = png[dataStart + 8]; colorType = png[dataStart + 9];
+      if (png[dataStart + 10] !== 0 || png[dataStart + 11] !== 0 || png[dataStart + 12] !== 0) throw new Error("unsupported PNG compression, filter or interlace method");
+    } else if (type === "IDAT") idat.push(png.subarray(dataStart, dataEnd));
+    else if (type === "IEND") { if (length !== 0) throw new Error("invalid PNG IEND"); ended = true; offset = dataEnd + 4; break; }
+    offset = dataEnd + 4;
+  }
+  if (!ended || offset !== png.length) throw new Error("missing IEND or trailing PNG data");
+  if (width !== 64 || height !== 64) throw new Error("texture must be exactly 64 × 64 pixels");
+  if (bitDepth !== 8 || colorType !== 6) throw new Error("texture must use 8-bit RGBA true-colour PNG");
+  const decoded = inflateSync(Buffer.concat(idat));
+  if (decoded.length !== height * (1 + width * 4)) throw new Error("decoded RGBA pixel data has an unexpected length");
+}
 async function readRequired(path) {
   try { return await readFile(new URL(path, root), "utf8"); }
   catch (error) { errors.push("Missing/unreadable " + path + ": " + error.message); return null; }
