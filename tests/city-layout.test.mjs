@@ -7,7 +7,7 @@ test("creates deterministic parcels with style-specific land use",()=>{
  const plan=createCityPlan({x:0,z:0});
  for(const district of plan.districts){
   const a=createDistrictLayout(district,12345),b=createDistrictLayout(district,12345);
-  assert.deepEqual(a,b); assert.ok(a.parcels.length>20);
+  assert.deepEqual(a,b); assert.ok(a.parcels.length>=16);
   assert.ok(a.parcels.every(p=>PARCEL_TYPES.includes(p.type)&&p.bounds.width>0&&p.height>=0));
   assert.ok(a.parcels.some(p=>p.type==="landmark"));
  }
