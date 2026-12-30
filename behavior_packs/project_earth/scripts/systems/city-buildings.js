@@ -81,6 +81,22 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
    add(blocks,seen,o.x+lx,o.y+lightY,o.z+lz,"minecraft:sea_lantern");
   }
  }
+ // Furnish each floor with compact vanilla utility clusters. Fixtures stay
+ // clear of the central circulation cross and the exterior entrance.
+ const fixtures = parcel.type==="residential"
+  ? ["minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table"]
+  : parcel.type==="commercial"
+   ? ["minecraft:barrel","minecraft:lectern","minecraft:lantern","minecraft:bookshelf"]
+   : parcel.type==="utility"
+    ? ["minecraft:furnace","minecraft:crafting_table","minecraft:barrel","minecraft:lantern"]
+    : ["minecraft:bookshelf","minecraft:lectern","minecraft:lantern","minecraft:barrel"];
+ for(let floor=1;floor<height;floor+=5){
+  const spots=[[2,2],[width-3,2],[2,depth-3],[width-3,depth-3]];
+  for(let i=0;i<spots.length;i++){
+   const [fx,fz]=spots[i];
+   add(blocks,seen,o.x+fx,o.y+floor,o.z+fz,fixtures[i]);
+  }
+ }
  // Architectural corner piers and a continuous crown cornice.
  for(const [x,z] of [[1,1],[width-2,1],[1,depth-2],[width-2,depth-2]])
   for(let y=1;y<=height+2;y++)if(y%5!==0)add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
