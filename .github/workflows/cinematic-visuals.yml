@@ -1,0 +1,39 @@
+name: Cinematic Bedrock Visuals
+
+on:
+  push:
+    branches: [cinematic-visuals-foundation]
+    paths:
+      - "visual_resource_pack/**"
+      - "tools/validate-cinematic-visuals.mjs"
+      - "tools/package-cinematic-visuals.py"
+      - ".github/workflows/cinematic-visuals.yml"
+  pull_request:
+    paths:
+      - "visual_resource_pack/**"
+      - "tools/validate-cinematic-visuals.mjs"
+      - "tools/package-cinematic-visuals.py"
+      - ".github/workflows/cinematic-visuals.yml"
+  workflow_dispatch:
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate pack JSON and mobile water budget
+        run: node tools/validate-cinematic-visuals.mjs
+      - name: Package .mcpack
+        run: python3 tools/package-cinematic-visuals.py
+      - name: Upload installable pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-bedrock-visuals
+          path: dist/Cinematic-Bedrock-Visuals-0.1.0.mcpack
+          if-no-files-found: error
