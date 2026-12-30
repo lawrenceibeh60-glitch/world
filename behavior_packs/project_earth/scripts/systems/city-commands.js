@@ -7,6 +7,7 @@ import { canBuildAt } from "./property.js";
 
 function tell(player,message){player.sendMessage("[PROJECT EARTH] "+message);}
 function active(job){return job&&["running","paused"].includes(job.status);}
+function naturalTerrain(id){return ["minecraft:stone","minecraft:granite","minecraft:diorite","minecraft:andesite","minecraft:deepslate","minecraft:cobblestone","minecraft:dirt","minecraft:coarse_dirt","minecraft:grass_block","minecraft:gravel","minecraft:tuff","minecraft:calcite","minecraft:sandstone","minecraft:red_sandstone","minecraft:clay","minecraft:mud"].includes(id);}
 
 export function registerCityCommands(registry,world,system,state,commandTypes){
  registry.registerEnum("earth:city_action",["plan","roads","buildings","status","pause","resume","cancel"]);
@@ -70,7 +71,20 @@ export function tickCityRoadJob(world,system,state){
    const y=surface.deckY;
    const target=dim.getBlock({x:cell.x,y,z:cell.z});
    if(!target)throw new Error("A required road surface chunk is not loaded.");
-   if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x:cell.x,z:cell.z})||target.typeId!=="minecraft:air"){skipped++;continue;}
+   if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x:cell.x,z:cell.z})||
+      (target.typeId!=="minecraft:air"&&!(surface.tunnel&&naturalTerrain(target.typeId)))){skipped++;continue;}
+   const tunnelClearance=[];
+   if(surface.tunnel){
+    let safe=true;
+    for(let h=1;h<=3;h++){
+     const clearance=dim.getBlock({x:cell.x,y:y+h,z:cell.z});
+     if(!clearance)throw new Error("Tunnel clearance chunk is not loaded.");
+     if(!naturalTerrain(clearance.typeId)){safe=false;break;}
+     tunnelClearance.push(clearance);
+    }
+    if(!safe){skipped++;continue;}
+    for(const clearance of tunnelClearance)clearance.setType("minecraft:air");
+   }
    const edge=Math.abs(cell.across)===Math.floor(cell.width/2);
    let type="minecraft:gray_concrete";
    if(cell.mode==="transit"){
@@ -83,6 +97,12 @@ export function tickCityRoadJob(world,system,state){
     target.setPermutation(BlockPermutation.resolve("minecraft:rail",{rail_direction:cell.axis==="x"?1:0}));
    }else target.setType(type);
    placed++;
+   // Natural-terrain tunnel cells are excavated only after a three-block natural-only preflight.
+   if(surface.tunnel&&cell.across===0&&cell.along%12===0){
+    const tunnelLight=dim.getBlock({x:cell.x,y:y+3,z:cell.z});
+    if(!tunnelLight)throw new Error("Tunnel lighting chunk is not loaded.");
+    if(tunnelLight.typeId==="minecraft:air"){tunnelLight.setType("minecraft:sea_lantern");placed++;}
+   }
    // Water crossings become raised bridge decks with supports only through water.
    if(surface.bridge&&edge){
     for(let supportY=surface.groundY+1;supportY<y;supportY++){
