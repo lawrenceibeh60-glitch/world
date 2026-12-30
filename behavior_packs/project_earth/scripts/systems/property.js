@@ -1,3 +1,4 @@
+import { CustomCommandParamType, CustomCommandPermissionLevel } from "@minecraft/server";
 const CLAIM_SIZE = 16;
 const MAX_CLAIMS = 96;
 const MAX_CLAIMS_PER_PLAYER = 6;
@@ -77,9 +78,9 @@ export function registerPropertyCommands(registry, world, system, state) {
   registry.registerCommand({
     name: "earth:plot",
     description: "Manage your PROJECT EARTH plot and trusted builders",
-    permissionLevel: "any",
-    mandatoryParameters: [{ type: "enum", name: "earth:plot_action" }],
-    optionalParameters: [{ type: "string", name: "playerName" }]
+    permissionLevel: CustomCommandPermissionLevel.Any,
+    mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "earth:plot_action" }],
+    optionalParameters: [{ type: CustomCommandParamType.String, name: "playerName" }]
   }, (origin, args) => {
     const sender = origin.sourceEntity;
     if (!sender || sender.typeId !== "minecraft:player") return;
