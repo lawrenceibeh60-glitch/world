@@ -35,14 +35,15 @@ Example build commands:\n\n```text\n/earth:build classical house\n/earth:build c
 
 The first city-generation subsystem is now present in the behavior pack:
 
-- Deterministic six-city district layout with style-specific parcel allocations for landmarks, civic buildings, homes, commerce, parks and utilities.
+- Deterministic six-city district layout with style-specific parcel allocations for landmarks, civic buildings, homes, commerce, parks and utilities. Parcels reserve the boulevard axes and align to the internal street grid.
 - Internal street grids and metropolitan boulevard corridors connecting the six district footprints.
+- A procedural building-blueprint library for all six styles, with bounded shells, floor plates, facade openings, columns, beams and stepped landmark crowns. These blueprints are tested but are not yet wired into the live city construction scheduler.
 - `/earth:city plan` reports the proposed metropolitan footprint and district parcel counts without changing the world.
 - `/earth:city roads` starts the first physical construction pass. It places a simple gray-concrete road foundation only into air blocks directly above solid ground, in bounded batches of 48 block checks per tick.
 - `/earth:city status`, `/earth:city pause`, `/earth:city resume` and `/earth:city cancel` manage the road job. Cancelling does not remove blocks already placed.
 - Road job progress is stored in world state so it can resume after a world reload. If a required chunk is unavailable, the job pauses instead of advancing past unloaded work.
 
-Important limits: the road pass is a first infrastructure prototype, not the completed metropolis. It does not flatten terrain, build bridges/tunnels, create transit rails, place buildings, furnish interiors, generate forests or gardens, or guarantee continuous roads across steep/uneven terrain. Positions with non-air targets, unsupported liquids or no solid ground are skipped. The road material is currently gray concrete. Real district architecture and landscape construction remain subsequent engine layers. Runtime behaviour must be tested in the target Bedrock Android/server version.
+Important limits: the road pass is a first infrastructure prototype, not the completed metropolis. It does not flatten terrain, build bridges/tunnels, create transit rails, place buildings, furnish interiors, generate forests or gardens, or guarantee continuous roads across steep/uneven terrain. Positions with non-air targets, unsupported liquids or no solid ground are skipped. The road material is currently gray concrete. Procedural building blueprints exist as a tested library, but are not yet wired into the live construction scheduler. Real district architecture placement, landscaping, transit and landmark detailing remain subsequent engine layers. Runtime behaviour must be tested in the target Bedrock Android/server version.
 
 Example:
 
