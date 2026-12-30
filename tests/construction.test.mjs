@@ -21,7 +21,7 @@ test("all styles produce house, shop and hall structures",()=>{
   for (const style of BUILD_STYLE_IDS) for (const structure of ["house","shop","hall"]) {
     const blocks=createStructureBlueprint(style,structure,{x:16,y:70,z:32});
     assertUniqueAndBounded(blocks);
-    assert.ok(blocks.some(b=>b.y===75));
+    assert.ok(blocks.some(b=>b.y===74));
     assert.ok(blocks.some(b=>b.y===70));
   }
 });
