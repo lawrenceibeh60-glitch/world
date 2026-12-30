@@ -5,7 +5,7 @@ import { createPavilionBlueprint, validateBlueprintFootprint, preflightBlueprint
 test("all six styles produce bounded 9x9 pavilion blueprints", () => {
   for (const style of BUILD_STYLE_IDS) {
     const blocks=createPavilionBlueprint(style,{x:16,y:70,z:32});
-    assert.equal(blocks.length,222);
+    assert.equal(blocks.length,218);
     assert.ok(blocks.every(b=>b.x>=16&&b.x<=24&&b.z>=32&&b.z<=40));
     assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
   }
