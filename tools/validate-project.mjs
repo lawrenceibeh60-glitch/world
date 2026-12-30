@@ -121,9 +121,9 @@ if (bp && terrain) {
         }
         if (components?.["minecraft:item_visual"]?.geometry !== geometry) errors.push(name + ": slab item visual geometry mismatch.");
         if (!block?.permutations?.some((p) => p.condition?.includes("minecraft:vertical_half") && p.components?.["minecraft:transformation"]?.translation?.join(",") === "0,0.5,0")) errors.push(name + ": top slab placement permutation is missing.");
-      } else if (geometry === "geometry.pe_arch_column" || geometry === "geometry.pe_arch_beam") {
+      } else if (["geometry.pe_arch_column","geometry.pe_arch_beam","geometry.pe_arch_trim","geometry.pe_arch_pedestal"].includes(geometry)) {
         if (components?.["minecraft:item_visual"]?.geometry !== geometry) errors.push(name + ": architectural item visual geometry mismatch.");
-        const modelName = geometry === "geometry.pe_arch_column" ? "pe_arch_column.geo.json" : "pe_arch_beam.geo.json";
+        const modelName = ({ "geometry.pe_arch_column":"pe_arch_column.geo.json", "geometry.pe_arch_beam":"pe_arch_beam.geo.json", "geometry.pe_arch_trim":"pe_arch_trim.geo.json", "geometry.pe_arch_pedestal":"pe_arch_pedestal.geo.json" })[geometry];
         try {
           const model = JSON.parse(await readFile(join(rootPath,"resource_packs/project_earth/models/blocks",modelName),"utf8"));
           if (model["minecraft:geometry"]?.[0]?.description?.identifier !== geometry) errors.push(name + ": architectural geometry identifier mismatch.");
@@ -151,6 +151,6 @@ if (errors.length) {
 } else {
   console.log("PASS: " + jsonFiles.length + " pack JSON file(s) and " + jsFiles.length + " JavaScript file(s) checked.");
   console.log("PASS: Pack UUID, version, dependency and engine-version relationships are consistent.");
-  console.log("PASS: Six base material blocks, six 64 × 64 PNG textures, half-slab and architectural column/beam geometry, collision, selection and localization are consistent.");
+  console.log("PASS: Six base material blocks, six 64 × 64 PNG textures, half-slab, column, beam, trim and pedestal geometry, collision, selection and localization are consistent.");
   console.log("NOTE: Static checks and Node tests do not prove Minecraft runtime or Android compatibility.");
 }
