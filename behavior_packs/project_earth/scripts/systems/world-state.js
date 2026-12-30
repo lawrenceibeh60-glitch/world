@@ -3,6 +3,7 @@ const SCHEMA_VERSION = 4;
 const MAX_VISITED_REGIONS = 128;
 const REGION_SIZE = 256;
 const MAX_SERIALIZED_STATE_BYTES = 28000;
+import { sanitiseRoadJob } from "./city-engine.js";
 
 function createDefaultState() {
   return {
@@ -12,7 +13,8 @@ function createDefaultState() {
     updatedAt: Date.now(),
     visitedRegions: {},
     claims: {},
-    metrics: { regionVisits: 0 }
+    metrics: { regionVisits: 0 },
+    cityRoadJob: null
   };
 }
 
@@ -54,6 +56,7 @@ function sanitiseState(candidate) {
   const visits = candidate.metrics?.regionVisits;
   state.metrics.regionVisits = Number.isFinite(visits) ? Math.max(0, Math.floor(visits)) : 0;
   state.createdAt = Number.isFinite(candidate.createdAt) ? candidate.createdAt : state.createdAt;
+  state.cityRoadJob = sanitiseRoadJob(candidate.cityRoadJob);
   state.updatedAt = Date.now();
   return state;
 }
