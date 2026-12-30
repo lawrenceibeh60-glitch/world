@@ -13,6 +13,7 @@ function log(message) {
 try {
   worldState = loadWorldState(world);
   registerSovereignControls(world);
+  registerPropertySystem(world, system, worldState);
   log("Player-first foundation initialised. Ambient citizen simulation is disabled.");
 } catch (error) {
   log("Startup failed safely: " + String(error));
