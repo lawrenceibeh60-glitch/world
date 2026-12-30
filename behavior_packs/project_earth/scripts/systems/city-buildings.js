@@ -7,7 +7,7 @@ const PALETTES=Object.freeze({
  industrial:{base:"earth:industrial_steel",column:"earth:industrial_column",beam:"earth:industrial_beam",slab:"earth:industrial_slab",trim:"earth:industrial_trim",pedestal:"earth:industrial_pedestal"}
 });
 export const MAX_CITY_BUILDING_BLOCKS=6000;
-function add(blocks,seen,x,y,z,typeId){const key=x+","+y+","+z;if(seen.has(key))return;seen.add(key);blocks.push({x,y,z,typeId});}
+function add(blocks,seen,x,y,z,typeId){if(blocks.length>=MAX_CITY_BUILDING_BLOCKS)return;const key=x+","+y+","+z;if(seen.has(key))return;seen.add(key);blocks.push({x,y,z,typeId});}
 function rectangle(blocks,seen,o,w,d,y,type){for(let x=0;x<w;x++)for(let z=0;z<d;z++)add(blocks,seen,o.x+x,o.y+y,o.z+z,type);}
 function ring(blocks,seen,o,w,d,y,type,inset=0){for(let x=inset;x<w-inset;x++)for(let z=inset;z<d-inset;z++)if(x===inset||z===inset||x===w-inset-1||z===d-inset-1)add(blocks,seen,o.x+x,o.y+y,o.z+z,type);}
 function parkBlueprint(p,parcel,o){
