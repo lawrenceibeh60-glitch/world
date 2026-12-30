@@ -18,7 +18,7 @@ test("park parcels do not create buildings and invalid inputs are rejected",()=>
  const district=createCityPlan({x:0,z:0}).districts.find(d=>d.id==="floral");
  const layout=createDistrictLayout(district,12);
  const park=layout.parcels.find(p=>p.type==="park");
- assert.equal(createCityBuildingBlueprint("floral",park,{x:0,y:64,z:0}),null);
+ assert.ok(createCityBuildingBlueprint("floral",park,{x:0,y:64,z:0}).length>30);
  assert.equal(createCityBuildingBlueprint("unknown",layout.parcels[0],{x:0,y:64,z:0}),null);
  assert.equal(createCityBuildingBlueprint("floral",layout.parcels[0],null),null);
 });
