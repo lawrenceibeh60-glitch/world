@@ -1,4 +1,3 @@
-import { CustomCommandParamType, CustomCommandPermissionLevel } from "@minecraft/server";
 const CLAIM_SIZE = 16;
 const MAX_CLAIMS = 96;
 const MAX_CLAIMS_PER_PLAYER = 6;
@@ -73,14 +72,14 @@ function onlinePlayer(world, name) {
   return world.getAllPlayers().find((candidate) => candidate.name.toLowerCase() === wanted);
 }
 
-export function registerPropertyCommands(registry, world, system, state) {
+export function registerPropertyCommands(registry, world, system, state, commandTypes) {
   registry.registerEnum("earth:plot_action", ["claim", "unclaim", "info", "trust", "untrust"]);
   registry.registerCommand({
     name: "earth:plot",
     description: "Manage your PROJECT EARTH plot and trusted builders",
-    permissionLevel: CustomCommandPermissionLevel.Any,
-    mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "earth:plot_action" }],
-    optionalParameters: [{ type: CustomCommandParamType.String, name: "playerName" }]
+    permissionLevel: commandTypes.CustomCommandPermissionLevel.Any,
+    mandatoryParameters: [{ type: commandTypes.CustomCommandParamType.Enum, name: "earth:plot_action" }],
+    optionalParameters: [{ type: commandTypes.CustomCommandParamType.String, name: "playerName" }]
   }, (origin, args) => {
     const sender = origin.sourceEntity;
     if (!sender || sender.typeId !== "minecraft:player") return;
