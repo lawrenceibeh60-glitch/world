@@ -1,3 +1,4 @@
+import { BlockPermutation } from "@minecraft/server";
 import { createCityPlan } from "./city-planner.js";
 import { summariseCityLayout } from "./city-layout.js";
 import { createRoadJob, getRoadJobBatch, advanceRoadJob, classifyRoadSurface, CITY_ROAD_BLOCKS_PER_TICK } from "./city-engine.js";
@@ -78,7 +79,10 @@ export function tickCityRoadJob(world,system,state){
     if(cell.across===0)type="minecraft:yellow_concrete";
    }else if(edge)type="minecraft:stone_bricks";
    else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
-   target.setType(type);placed++;
+   if(cell.mode==="transit"&&Math.abs(cell.across)===1){
+    target.setPermutation(BlockPermutation.resolve("minecraft:rail",{rail_direction:cell.axis==="x"?1:0}));
+   }else target.setType(type);
+   placed++;
    // Water crossings become raised bridge decks with supports only through water.
    if(surface.bridge&&edge){
     for(let supportY=surface.groundY+1;supportY<y;supportY++){
