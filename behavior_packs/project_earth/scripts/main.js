@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
-import { registerPropertySystem } from "./systems/property.js";
+import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
 
 const PROJECT_VERSION = "0.3.1";
 let worldState;
@@ -12,6 +12,14 @@ function log(message) {
 
 try {
   worldState = loadWorldState(world);
+  system.beforeEvents.startup.subscribe((event) => {
+    try {
+      registerPropertyCommands(event.customCommandRegistry, world, system, worldState);
+      log("Player plot commands registered.");
+    } catch (error) {
+      log("Plot command registration failed: " + String(error));
+    }
+  });
   registerSovereignControls(world);
   registerPropertySystem(world, system, worldState);
   log("Player-first foundation initialised. Ambient citizen simulation is disabled.");
