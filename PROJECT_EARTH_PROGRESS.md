@@ -31,6 +31,8 @@ Never promote a feature to a stronger status without evidence.
 | Six original 64×64 material textures | IMPLEMENTED | Original pixel-art tiles; in-game seam and lighting review pending |
 | Six Bedrock full-cube custom blocks | IMPLEMENTED | Stable full-block geometry/material/item-visual definitions |
 | Six style-matched half-slab prototypes | IMPLEMENTED | Shared custom geometry, top/bottom placement trait, collision and selection boxes |
+| Six style-matched architectural columns | IMPLEMENTED | Shared ornamental column geometry, style texture and matching collision/selection bounds |
+| Six style-matched architectural beams | IMPLEMENTED | Shared horizontal beam geometry, style texture and matching collision/selection bounds |
 | Custom block static validation | STATICALLY VALIDATED | PNG signature/dimensions, block JSON, geometry, traits, texture references and localization |
 | Automated validation and packaging | AUTOMATED TESTED | GitHub Actions run #59 passed |
 | .mcaddon artifact | GENERATED | Run #59 artifact uploaded; package not independently installed/inspected |
@@ -44,7 +46,7 @@ Never promote a feature to a stronger status without evidence.
 | Six distinct starter material identities | IMPLEMENTED |
 | Full cubes and matching half slabs | IMPLEMENTED |
 | Detailed expanded production texture catalogues | PLANNED |
-| Stairs, pillars, trim and façade geometry | PLANNED |
+| Stairs, trim and façade geometry | PLANNED |
 | Doors, windows, furniture and street fixtures | PLANNED |
 | Six reference buildings and interiors | PLANNED |
 | Protected player-triggered building placement | PLANNED |
@@ -60,7 +62,7 @@ Never promote a feature to a stronger status without evidence.
 
 1. Install the current .mcaddon in Bedrock and inspect all six materials and twelve block entries on Android.
 2. Fix any import, rendering, collision, selection, inventory or chunk-reload issues found in runtime tests.
-3. Add tested pillars, beams, trim and façade modules using the same six style identities.
+3. Install and verify the twelve new column/beam blocks on Android; then add tested stairs, trim and façade modules using the same six style identities.
 4. Produce one detailed reference building per civilisation style.
 5. Implement protected, budgeted, player-triggered building placement.
 6. Implement server-authoritative player property, permissions and transactions.
