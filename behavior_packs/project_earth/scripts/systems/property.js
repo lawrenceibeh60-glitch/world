@@ -72,14 +72,14 @@ function onlinePlayer(world, name) {
   return world.getAllPlayers().find((candidate) => candidate.name.toLowerCase() === wanted);
 }
 
-function registerCommands(world, state) {
+function registerCommands(world, state, system) {
   world.beforeEvents.chatSend.subscribe((event) => {
     if (!event.message.toLowerCase().startsWith(COMMAND_PREFIX)) return;
     event.cancel = true;
     const sender = event.sender;
     const parts = event.message.trim().split(/\\s+/);
     const command = (parts[1] ?? "help").toLowerCase();
-    systemRun(() => {
+    system.run(() => {
       try {
         const location = sender.location;
         const dimensionId = sender.dimension.id;
@@ -108,11 +108,6 @@ function registerCommands(world, state) {
   });
 }
 
-function systemRun(callback) {
-  queuedCallbacks.push(callback);
-}
-const queuedCallbacks = [];
-
 function reasonText(reason) {
   return ({
     already_claimed: "This plot is already claimed.",
@@ -128,21 +123,15 @@ function reasonText(reason) {
 }
 
 export function registerPropertySystem(world, system, state) {
-  registerCommands(world, state);
+  registerCommands(world, state, system);
   world.beforeEvents.playerBreakBlock.subscribe((event) => {
-    if (canBuildAt(state.claims, event.player, event.block.dimension.id, event.block.location)) return;
+    if (canBuildAt(state.claims, event.player, event.dimension.id, event.block.location)) return;
     event.cancel = true;
-    system.run(() => reply(event.player, "This plot is protected by " + (getClaimAt(state.claims, event.block.dimension.id, event.block.location.x, event.block.location.z)?.ownerName ?? "its owner") + "."));
+    system.run(() => reply(event.player, "This plot is protected by " + (getClaimAt(state.claims, event.dimension.id, event.block.location.x, event.block.location.z)?.ownerName ?? "its owner") + "."));
   });
   world.beforeEvents.playerPlaceBlock.subscribe((event) => {
-    if (canBuildAt(state.claims, event.player, event.block.dimension.id, event.block.location)) return;
+    if (canBuildAt(state.claims, event.player, event.dimension.id, event.block.location)) return;
     event.cancel = true;
     system.run(() => reply(event.player, "You do not have build permission in this plot."));
   });
-  system.runInterval(() => {
-    while (queuedCallbacks.length) {
-      const callback = queuedCallbacks.shift();
-      try { callback(); } catch (error) { console.warn("[PROJECT EARTH] Property command failed: " + String(error)); }
-    }
-  }, 1);
 }
