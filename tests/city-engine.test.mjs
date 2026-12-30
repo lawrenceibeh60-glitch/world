@@ -24,7 +24,7 @@ test("completed job state sanitises and malformed state is rejected",()=>{
 });
 test("road surface classifier raises bridge decks above water and follows dry terrain",()=>{
  const dry=classifyRoadSurface([{y:80,typeId:"minecraft:air"},{y:70,typeId:"minecraft:grass_block"},{y:69,typeId:"minecraft:dirt"}],70);
- assert.deepEqual(dry,{groundY:70,waterlineY:null,bridge:false,deckY:71});
+ assert.deepEqual(dry,{groundY:70,waterlineY:null,bridge:false,tunnel:false,deckY:71});
  const wet=classifyRoadSurface([{y:80,typeId:"minecraft:air"},{y:74,typeId:"minecraft:water"},{y:73,typeId:"minecraft:water"},{y:65,typeId:"minecraft:stone"}],70);
  assert.deepEqual(wet,{groundY:65,waterlineY:74,bridge:true,deckY:76,tunnel:false});
  const tunnel=classifyRoadSurface([
