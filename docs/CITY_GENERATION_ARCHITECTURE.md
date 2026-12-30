@@ -19,7 +19,7 @@ Each city needs its own street hierarchy, skyline silhouette, building grammar, 
 
 The current pure planner lays out six separate 192×192-block district footprints in a 3-by-2 arrangement. Planned corridors connect them, with reserved transit width. It returns exact district bounds, centres, corridor bounds, dimensions and a ground-area estimate. District size and corridor dimensions can be increased within bounded limits.
 
-This is the planning foundation. Executable road and building passes now consume the plan incrementally; terrain survey and terrain adaptation remain incomplete.
+This is the planning foundation. Executable road, transit-guideway and building passes consume the plan incrementally. Road cells sample a bounded vertical terrain column and choose dry-ground, raised-water-crossing or natural-rock tunnel treatment where safe.
 
 ## Generation pipeline to implement
 
@@ -44,4 +44,4 @@ This is the planning foundation. Executable road and building passes now consume
 
 ## Current implementation status
 
-Implemented: deterministic six-district footprint planner, parcel layouts, road foundation jobs, procedural building blueprint library, resumable building batches, `/earth:city plan|roads|buildings|status|pause|resume|cancel`, world-state checkpoints, and automated unit tests. Current generation is still a prototype: road foundations are flat and terrain-sensitive; building shells have no interiors, doors or glazing; parks are reserved but not landscaped; transit and bridges/tunnels are not built. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
+Implemented: deterministic six-district footprint planner, parcel layouts, road foundation jobs, terrain-adaptive dry roads, raised bridge decks with water-only supports, natural-terrain tunnel excavation with a three-block clearance preflight and tunnel lighting, separate rail guideways with axis-aligned rail placement, paired passenger platforms and station lighting, streetlights, park trees and planting beds, procedural building blueprint generation, resumable building batches, `/earth:city plan|roads|buildings|status|pause|resume|cancel`, world-state checkpoints, and automated unit tests. Remaining infrastructure work includes engineered steep-slope routes, robust grade-separated highway interchanges, transit switches/powered rail operation, vehicle/rail service behaviour, detailed station buildings, sidewalks and crosswalks, and a full terrain/biome landscaping pass. Building interiors, doors, furniture and utilities also remain incomplete. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
