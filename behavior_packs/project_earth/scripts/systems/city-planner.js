@@ -44,7 +44,7 @@ export function createCityPlan(origin, options = {}) {
     Object.freeze({ id: "north-south-east", bounds: rect(startX + districtSize * 2 + gap, startZ, gap, totalDepth) }),
     Object.freeze({ id: "east-west", bounds: rect(startX, startZ + districtSize, totalWidth, gap) })
   ]);
-  const landArea = districts.reduce((sum, item) => sum + item.bounds.area, 0) + corridors.reduce((sum, item) => sum + item.bounds.area, 0);
+  const landArea = districts.reduce((sum, item) => sum + item.bounds.area, 0) + corridors.reduce((sum, item) => sum + item.bounds.area, 0) - 2 * gap * gap;
   return Object.freeze({
     schemaVersion: 1,
     origin: Object.freeze({ x: origin.x, z: origin.z }),
