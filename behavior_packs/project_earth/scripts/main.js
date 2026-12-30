@@ -3,7 +3,7 @@ import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/wo
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
 import { registerConstructionCommands } from "./systems/construction.js";
-import { registerCityCommands, tickCityRoadJob } from "./systems/city-commands.js";
+import { registerCityCommands, tickCityRoadJob, tickCityBuildingJob } from "./systems/city-commands.js";
 
 const PROJECT_VERSION = "0.3.1";
 let worldState;
@@ -35,6 +35,7 @@ system.runInterval(() => {
   if (!worldState) return;
   try {
     tickCityRoadJob(world, system, worldState);
+    tickCityBuildingJob(world, system, worldState);
     for (const player of world.getAllPlayers()) {
       recordPlayerRegion(worldState, player);
       tickSovereignAbilities(player);
