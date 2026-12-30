@@ -75,10 +75,21 @@ export function tickCityRoadJob(world,system,state){
    let type="minecraft:gray_concrete";
    if(cell.mode==="transit"){
     type=edge?"minecraft:polished_andesite":"minecraft:light_gray_concrete";
+    if(Math.abs(cell.across)===1)type="minecraft:rail";
     if(cell.across===0)type="minecraft:yellow_concrete";
    }else if(edge)type="minecraft:stone_bricks";
    else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
    target.setType(type);placed++;
+   // Transit stops: raised platforms, lighting and a visible station marker.
+   if(cell.mode==="transit"&&edge&&cell.along%64===32){
+    for(let offset=-2;offset<=2;offset++){
+     const platform=dim.getBlock({x:cell.x+(cell.across===0?offset:0),y,z:cell.z+(cell.across===0?0:offset)});
+     if(platform&&platform.typeId==="minecraft:air"){platform.setType("minecraft:stone_bricks");placed++;}
+    }
+    const canopy=dim.getBlock({x:cell.x,y:y+3,z:cell.z});
+    if(!canopy)throw new Error("Transit station chunk is not loaded.");
+    if(canopy.typeId==="minecraft:air"){canopy.setType("minecraft:sea_lantern");placed++;}
+   }
    // Street furniture is sparse and only placed into verified air.
    if(cell.mode!=="transit"&&edge&&cell.along%16===8){
     for(let h=1;h<=4;h++){
