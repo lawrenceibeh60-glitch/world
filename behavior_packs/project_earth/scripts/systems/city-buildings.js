@@ -1,38 +1,84 @@
 const PALETTES=Object.freeze({
- futurist:{base:"earth:future_panel",column:"earth:future_column",beam:"earth:future_beam"},
- medieval:{base:"earth:medieval_stone",column:"earth:medieval_column",beam:"earth:medieval_beam"},
- floral:{base:"earth:floral_tile",column:"earth:floral_column",beam:"earth:floral_beam"},
- classical:{base:"earth:classical_marble",column:"earth:classical_column",beam:"earth:classical_beam"},
- coastal:{base:"earth:coastal_timber",column:"earth:coastal_column",beam:"earth:coastal_beam"},
- industrial:{base:"earth:industrial_steel",column:"earth:industrial_column",beam:"earth:industrial_beam"}
+ futurist:{base:"earth:future_panel",column:"earth:future_column",beam:"earth:future_beam",slab:"earth:future_slab",trim:"earth:future_trim",pedestal:"earth:future_pedestal"},
+ medieval:{base:"earth:medieval_stone",column:"earth:medieval_column",beam:"earth:medieval_beam",slab:"earth:medieval_slab",trim:"earth:medieval_trim",pedestal:"earth:medieval_pedestal"},
+ floral:{base:"earth:floral_tile",column:"earth:floral_column",beam:"earth:floral_beam",slab:"earth:floral_slab",trim:"earth:floral_trim",pedestal:"earth:floral_pedestal"},
+ classical:{base:"earth:classical_marble",column:"earth:classical_column",beam:"earth:classical_beam",slab:"earth:classical_slab",trim:"earth:classical_trim",pedestal:"earth:classical_pedestal"},
+ coastal:{base:"earth:coastal_timber",column:"earth:coastal_column",beam:"earth:coastal_beam",slab:"earth:coastal_slab",trim:"earth:coastal_trim",pedestal:"earth:coastal_pedestal"},
+ industrial:{base:"earth:industrial_steel",column:"earth:industrial_column",beam:"earth:industrial_beam",slab:"earth:industrial_slab",trim:"earth:industrial_trim",pedestal:"earth:industrial_pedestal"}
 });
 export const MAX_CITY_BUILDING_BLOCKS=6000;
 function add(blocks,seen,x,y,z,typeId){const key=x+","+y+","+z;if(seen.has(key))return;seen.add(key);blocks.push({x,y,z,typeId});}
+function rectangle(blocks,seen,o,w,d,y,type){for(let x=0;x<w;x++)for(let z=0;z<d;z++)add(blocks,seen,o.x+x,o.y+y,o.z+z,type);}
+function ring(blocks,seen,o,w,d,y,type,inset=0){for(let x=inset;x<w-inset;x++)for(let z=inset;z<d-inset;z++)if(x===inset||z===inset||x===w-inset-1||z===d-inset-1)add(blocks,seen,o.x+x,o.y+y,o.z+z,type);}
+function parkBlueprint(p,parcel,o){
+ const blocks=[],seen=new Set(),w=Math.min(24,parcel.bounds.width),d=Math.min(24,parcel.bounds.depth);
+ rectangle(blocks,seen,o,w,d,0,p.slab);
+ const midX=Math.floor(w/2),midZ=Math.floor(d/2);
+ for(let x=1;x<w-1;x++)add(blocks,seen,o.x+x,o.y+1,o.z+midZ,p.trim);
+ for(let z=1;z<d-1;z++)add(blocks,seen,o.x+midX,o.y+1,o.z+z,p.trim);
+ const gardens=[[3,3],[w-4,3],[3,d-4],[w-4,d-4]];
+ for(const [gx,gz] of gardens){
+  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)add(blocks,seen,o.x+gx+x,o.y+1,o.z+gz+z,p.base);
+  add(blocks,seen,o.x+gx,o.y+2,o.z+gz,p.pedestal);
+  for(let y=2;y<=5;y++)add(blocks,seen,o.x+gx,o.y+y,o.z+gz,p.column);
+  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.abs(x)+Math.abs(z)<=3)add(blocks,seen,o.x+gx+x,o.y+6,o.z+gz+z,p.trim);
+ }
+ // Four low pergola shelters frame the central promenade.
+ for(const [px,pz] of [[2,midZ],[w-3,midZ],[midX,2],[midX,d-3]]){
+  for(let y=2;y<=4;y++)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(blocks,seen,o.x+px+dx,o.y+y,o.z+pz+dz,p.column);
+  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)add(blocks,seen,o.x+px+dx,o.y+5,o.z+pz+dz,p.beam);
+ }
+ return blocks;
+}
 export function createCityBuildingBlueprint(districtId,parcel,origin){
  const style=districtId==="futuristic"?"futurist":districtId,p=PALETTES[style];
  if(!p||!parcel||!parcel.bounds||!origin||![origin.x,origin.y,origin.z].every(Number.isInteger))return null;
+ if(parcel.type==="park")return parkBlueprint(p,parcel,origin);
  if(!["landmark","civic","residential","commercial","utility"].includes(parcel.type))return null;
- const width=Math.min(16,parcel.bounds.width),depth=Math.min(16,parcel.bounds.depth),height=Math.max(8,Math.min(48,parcel.height||12));
- const blocks=[],seen=new Set(),frontZ=0;
- for(let x=0;x<width;x++)for(let z=0;z<depth;z++)add(blocks,seen,origin.x+x,origin.y,origin.z+z,p.base);
+ const width=Math.min(16,parcel.bounds.width),depth=Math.min(16,parcel.bounds.depth);
+ const height=Math.max(8,Math.min(48,parcel.height||12));
+ const blocks=[],seen=new Set(),o=origin;
+ // Foundation plinth, floor plates and a structured exterior envelope.
+ rectangle(blocks,seen,o,width,depth,0,p.slab);
  for(let y=1;y<=height;y++){
   for(let x=0;x<width;x++)for(const z of [0,depth-1]){
    const door=parcel.type==="commercial"&&y<=3&&x>=Math.floor(width/2)-1&&x<=Math.floor(width/2);
    const window=(y%4===2)&&(x%4===1||x%4===2);
-   if(!door&&!window)add(blocks,seen,origin.x+x,origin.y+y,origin.z+z,(x===0||x===width-1)?p.column:p.base);
+   if(!door&&!window)add(blocks,seen,o.x+x,o.y+y,o.z+z,(x===0||x===width-1)?p.column:p.base);
   }
   for(let z=1;z<depth-1;z++)for(const x of [0,width-1]){
    const window=(y%4===2)&&(z%4===1||z%4===2);
-   if(!window)add(blocks,seen,origin.x+x,origin.y+y,origin.z+z,p.base);
+   if(!window)add(blocks,seen,o.x+x,o.y+y,o.z+z,p.base);
   }
-  if(y%5===0&&y<height)for(let x=0;x<width;x++)for(let z=0;z<depth;z++)add(blocks,seen,origin.x+x,origin.y+y,origin.z+z,p.base);
+  if(y%5===0&&y<height){
+   rectangle(blocks,seen,o,width,depth,y,p.slab);
+   ring(blocks,seen,o,width,depth,y+1,p.trim);
+  }
  }
- for(let x=0;x<width;x++)for(let z=0;z<depth;z++)if(x===0||z===0||x===width-1||z===depth-1)add(blocks,seen,origin.x+x,origin.y+height+1,origin.z+z,p.beam);
+ // Architectural corner piers and a continuous crown cornice.
+ for(const [x,z] of [[1,1],[width-2,1],[1,depth-2],[width-2,depth-2]])
+  for(let y=1;y<=height+2;y++)if(y%5!==0)add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
+ ring(blocks,seen,o,width,depth,height+1,p.beam);
+ ring(blocks,seen,o,width,depth,height+2,p.trim);
+ // Roof terrace, central raised pavilion and parapet.
+ rectangle(blocks,seen,o,width-4,depth-4,height+2,p.slab);
+ ring(blocks,seen,o,width-4,depth-4,height+3,p.trim,0);
+ const cx=Math.floor(width/2),cz=Math.floor(depth/2);
+ for(let y=height+3;y<=height+6;y++){
+  for(let x=cx-2;x<=cx+2;x++)for(const z of [cz-2,cz+2])add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
+  for(let z=cz-1;z<=cz+1;z++)for(const x of [cx-2,cx+2])add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
+ }
+ for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++)if(Math.abs(x-cx)===3||Math.abs(z-cz)===3)add(blocks,seen,o.x+x,o.y+height+7,o.z+z,p.beam);
+ // Programme-specific silhouettes: stepped tower, civic portico, or commercial canopy.
  if(parcel.type==="landmark"||parcel.type==="civic"){
   const crown=Math.max(2,Math.floor(height/8));
-  for(let level=1;level<=crown;level++){const inset=level*2;if(width-2*inset<4||depth-2*inset<4)break;
-   for(let x=inset;x<width-inset;x++)for(let z=inset;z<depth-inset;z++)if(x===inset||z===inset||x===width-inset-1||z===depth-inset-1)add(blocks,seen,origin.x+x,origin.y+height+1+level,origin.z+z,p.beam);
+  for(let level=1;level<=crown;level++){const inset=level*2;if(width-2*inset<4||depth-2*inset<4)break;ring(blocks,seen,o,width,depth,height+2+level,p.beam,inset);}
+  if(parcel.type==="civic"){
+   for(let x=2;x<width-2;x+=3)for(let y=1;y<=5;y++)add(blocks,seen,o.x+x,o.y+y,o.z+1,p.column);
+   rectangle(blocks,seen,o,width-2,2,6,p.slab);
   }
+ }else if(parcel.type==="commercial"){
+  for(let x=1;x<width-1;x++)for(let z=1;z<=3;z++)add(blocks,seen,o.x+x,o.y+4,o.z+z,p.beam);
  }
  return blocks.length<=MAX_CITY_BUILDING_BLOCKS?blocks:null;
 }
