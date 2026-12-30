@@ -63,7 +63,7 @@ export function tickCityRoadJob(world,system,state){
     const probe=dim.getBlock({x:cell.x,y,z:cell.z});
     if(!probe)throw new Error("A required terrain chunk is not loaded at "+cell.x+", "+cell.z+". Move closer and resume.");
     const id=probe.typeId;
-    if(id==="minecraft:air"||id.includes("water")||id.includes("lava")||id.includes("leaves")||id.includes("grass"))continue;
+    if(id==="minecraft:air"||id.includes("water")||id.includes("lava")||id.includes("leaves")||id==="minecraft:grass"||id==="minecraft:tall_grass"||id==="minecraft:short_grass")continue;
     surface={y,block:probe};break;
    }
    if(!surface){skipped++;continue;}
