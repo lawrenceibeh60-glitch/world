@@ -121,11 +121,11 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
  }
  // Civic and landmark roofs gain a service core, while utility buildings gain visible plant.
  if(["landmark","civic","utility"].includes(parcel.type)){
-  const roofY=height+3;
-  for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)
+  const roofY=height+3,roofCx=Math.floor(width/2),roofCz=Math.floor(depth/2);
+  for(let x=roofCx-1;x<=roofCx+1;x++)for(let z=roofCz-1;z<=roofCz+1;z++)
    add(blocks,seen,o.x+x,o.y+roofY,o.z+z,p.base);
   for(const [dx,dz] of [[-2,0],[2,0],[0,-2],[0,2]]){
-   add(blocks,seen,o.x+cx+dx,o.y+roofY+1,o.z+cz+dz,"minecraft:lightning_rod");
+   add(blocks,seen,o.x+roofCx+dx,o.y+roofY+1,o.z+roofCz+dz,"minecraft:lightning_rod");
   }
  }
  // Public-facing lobby lighting is repeated at ground level for legibility at night.
