@@ -37,10 +37,10 @@ export function getRoadJobBatch(job, limit=CITY_ROAD_BLOCKS_PER_TICK){
  const roads=createRoadNetwork(createCityPlan({x:job.origin.x,z:job.origin.z}));
  const cells=[]; let roadIndex=job.roadIndex,cellIndex=job.cellIndex;
  while(cells.length<limit&&roadIndex<roads.length){
-  const road=roads[roadIndex],length=road.end-road.start+1,half=Math.floor(road.width/2),total=length*road.width;
+  const road=roads[roadIndex],length=road.end-road.start+1,cellWidth=road.mode==="transit"?road.width:road.width+4,total=length*cellWidth;
   if(cellIndex>=total){roadIndex++;cellIndex=0;continue;}
-  const along=Math.floor(cellIndex/road.width),across=cellIndex%road.width-half; cellIndex++;
-  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along,across,along,width:road.width,axis:road.axis,mode:road.mode??"street"}:{x:road.start+along,z:road.coordinate+across,across,along,width:road.width,axis:road.axis,mode:road.mode??"street"});
+  const along=Math.floor(cellIndex/cellWidth),across=cellIndex%cellWidth-Math.floor(cellWidth/2); cellIndex++;
+  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along,across,along,width:cellWidth,roadwayWidth:road.width,axis:road.axis,mode:road.mode??"street"}:{x:road.start+along,z:road.coordinate+across,across,along,width:cellWidth,roadwayWidth:road.width,axis:road.axis,mode:road.mode??"street"});
  }
  return {cells,next:{roadIndex,cellIndex},done:roadIndex>=roads.length};
 }
