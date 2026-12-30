@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { inflateSync } from "node:zlib";
 
 const root = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(root);
@@ -106,8 +107,8 @@ if (bp && terrain) {
         usedTextures.add(material.texture);
         try {
           const png = await readFile(join(rootPath,"resource_packs/project_earth",texture+".png"));
-          if (png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a") errors.push(name + ": texture is not a valid PNG.");
-          else if (png.readUInt32BE(16) !== 64 || png.readUInt32BE(20) !== 64) errors.push(name + ": texture must be exactly 64 × 64 pixels.");
+          try { validateTexturePng(png); }
+          catch (error) { errors.push(name + ": invalid Bedrock texture - " + error.message); }
         } catch { errors.push(name + ": texture PNG not found at " + texture + ".png"); }
       }
       if (requiredBase.some((suffix) => id === "earth:"+suffix)) foundBase.add(id);

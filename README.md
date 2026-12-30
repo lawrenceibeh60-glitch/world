@@ -5,7 +5,7 @@ PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilis
 
 Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, citizen schedules, NPC wages or NPC social populations. Civilisation is driven by player-owned homes, businesses, communities, infrastructure, trade and governance.
 
-## Current milestone: 0.3.1 — player-first foundation and architectural materials
+## Current milestone: 0.3.2 — texture integrity repair and player-first architectural foundation
 
 - Stable Script API entry point using @minecraft/server 2.12.0.
 - Player-owned 16×16 plot claims with server-side build/break protection, owner-only release, and per-plot trusted builders.
@@ -13,7 +13,7 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 - Four style-specific 9×9 structure blueprints (pavilion, house, shop and civic hall) across all six civilisation styles via `/earth:build <style> <structure>`; builds require owner/trusted access to a claimed plot, preflight every target block, reject occupied space, and place in bounded batches.
 - Versioned world-state schema v4 with legacy citizen simulation data removed.
 - Six data-driven civilisation style identities.
-- Six original 64×64 pixel-art material textures.
+- Six original 64×64 pixel-art material textures encoded as opaque 8-bit RGBA PNGs; full PNG chunk CRC and image-stream decoding are checked by validation.
 - Six Bedrock full-cube custom blocks and six matching half-slab prototypes.
 - Six style-matched ornamental column blocks and six horizontal beam blocks.
 - Six shallow cornice/trim blocks and six stepped pedestal blocks.
@@ -101,3 +101,8 @@ These are temporary developer controls, not the final sovereign UI.
 ## Project status
 
 See PROJECT_EARTH_PROGRESS.md, docs/ARCHITECTURE.md, docs/CIVILISATION_FRAMEWORK.md, docs/CUSTOM_BLOCK_STANDARD.md and docs/ANDROID_TESTING.md.
+
+
+## Release 0.3.2 — texture integrity
+
+All six material texture assets are now stored as 64×64 8-bit RGBA true-colour PNGs. The validator checks every PNG chunk checksum, file boundary, IEND marker and decoded image stream, rather than trusting only the PNG signature and dimensions. Minecraft rendering still requires Android runtime confirmation.

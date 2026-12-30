@@ -1,7 +1,7 @@
 # PROJECT EARTH — Progress Ledger
 
 Last updated: 2026-12-30
-Current release line: 0.3.1 — player-first foundation, architectural materials and property foundation
+Current release line: 0.3.2 — RGBA texture repair, player-first foundation, architectural materials and property foundation
 Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
 ## Status definitions
@@ -85,3 +85,13 @@ Never promote a feature to a stronger status without evidence.
 - Persistent data is versioned, bounded, validated and recoverable.
 - Every feature has a clear status and test evidence.
 - Performance budgets are measured on real Android and server hardware before defaults are raised.
+
+
+## 0.3.2 texture integrity repair
+
+| Feature | Status | Evidence / limitation |
+|---|---|---|
+| Six material textures converted to 64×64 RGBA true-colour PNG | IMPLEMENTED | Six opaque RGBA assets; indexed palette encoding removed |
+| Damaged floral texture checksum repaired | IMPLEMENTED | New PNG generated with valid chunk CRCs and complete image stream |
+| PNG validation strengthened | IMPLEMENTED | Validator checks chunk boundaries, CRCs, IEND, dimensions, 8-bit RGBA format and zlib image-data decode |
+| Texture rendering in Minecraft Android | PENDING | Must still be confirmed in the target Bedrock runtime; CI cannot render the game |
