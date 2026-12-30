@@ -10,7 +10,7 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 - Stable Script API entry point using @minecraft/server 2.12.0.
 - Player-owned 16×16 plot claims with server-side build/break protection, owner-only release, and per-plot trusted builders.
 - In-game property commands: `/earth:plot claim`, `/earth:plot unclaim`, `/earth:plot info`, `/earth:plot trust <playerName>`, and `/earth:plot untrust <playerName>` using Bedrock's native custom-command registry.
-- Six style-specific 9×9 pavilion blueprints via `/earth:build <style>`; builds require owner/trusted access to a claimed plot, preflight all 218 target blocks, reject occupied space, and place in bounded batches.
+- Four style-specific 9×9 structure blueprints (pavilion, house, shop and civic hall) across all six civilisation styles via `/earth:build <style> <structure>`; builds require owner/trusted access to a claimed plot, preflight every target block, reject occupied space, and place in bounded batches.
 - Versioned world-state schema v4 with legacy citizen simulation data removed.
 - Six data-driven civilisation style identities.
 - Six original 64×64 pixel-art material textures.
@@ -23,7 +23,7 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 
 The current assets are an initial architectural kit, not finished cities. Slabs do not merge into double slabs. Columns, beams, cornices and pedestals use shared geometry with style-specific materials; placement, collision and visual quality still require in-game review. In-game and Android runtime verification is still pending.
 
-## Civilisation styles
+Example build commands:\n\n```text\n/earth:build classical house\n/earth:build coastal shop\n/earth:build futuristic hall\n/earth:build medieval pavilion\n```\n\nThe current house/shop/hall forms are structural shells using the existing block kit. Entrances and selected house window openings are left clear; doors, glass, interiors, furniture and utility blocks are not yet implemented.\n\n## Civilisation styles
 
 The six design families are:
 - Futuristic / advanced
