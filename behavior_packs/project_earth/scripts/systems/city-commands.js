@@ -1,6 +1,6 @@
 import { createCityPlan } from "./city-planner.js";
 import { summariseCityLayout } from "./city-layout.js";
-import { createRoadJob, getRoadJobBatch, advanceRoadJob, CITY_ROAD_BLOCKS_PER_TICK } from "./city-engine.js";
+import { createRoadJob, getRoadJobBatch, advanceRoadJob, classifyRoadSurface, CITY_ROAD_BLOCKS_PER_TICK } from "./city-engine.js";
 import { createCityBuildingJob, getCityBuildingBatch, advanceCityBuildingJob, CITY_BUILDING_BLOCKS_PER_TICK } from "./city-building-engine.js";
 import { canBuildAt } from "./property.js";
 
@@ -58,16 +58,15 @@ export function tickCityRoadJob(world,system,state){
   const dim=world.getDimension(job.dimensionId),batch=getRoadJobBatch(job,CITY_ROAD_BLOCKS_PER_TICK);
   let placed=0,skipped=0;
   for(const cell of batch.cells){
-   let surface=null;
-   for(let y=job.origin.y+16;y>=job.origin.y-16;y--){
-    const probe=dim.getBlock({x:cell.x,y,z:cell.z});
+   const samples=[];
+   for(let scanY=job.origin.y+16;scanY>=job.origin.y-16;scanY--){
+    const probe=dim.getBlock({x:cell.x,y:scanY,z:cell.z});
     if(!probe)throw new Error("A required terrain chunk is not loaded at "+cell.x+", "+cell.z+". Move closer and resume.");
-    const id=probe.typeId;
-    if(id==="minecraft:air"||id.includes("water")||id.includes("lava")||id.includes("leaves")||id==="minecraft:grass"||id==="minecraft:tall_grass"||id==="minecraft:short_grass")continue;
-    surface={y,block:probe};break;
+    samples.push({y:scanY,typeId:probe.typeId});
    }
+   const surface=classifyRoadSurface(samples,job.origin.y);
    if(!surface){skipped++;continue;}
-   const y=surface.y+1;
+   const y=surface.deckY;
    const target=dim.getBlock({x:cell.x,y,z:cell.z});
    if(!target)throw new Error("A required road surface chunk is not loaded.");
    if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x:cell.x,z:cell.z})||target.typeId!=="minecraft:air"){skipped++;continue;}
@@ -80,6 +79,18 @@ export function tickCityRoadJob(world,system,state){
    }else if(edge)type="minecraft:stone_bricks";
    else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
    target.setType(type);placed++;
+   // Water crossings become raised bridge decks with supports only through water.
+   if(surface.bridge&&edge){
+    for(let supportY=surface.groundY+1;supportY<y;supportY++){
+     const support=dim.getBlock({x:cell.x,y:supportY,z:cell.z});
+     if(!support)throw new Error("Bridge support chunk is not loaded.");
+     if(support.typeId.includes("water")){support.setType("minecraft:stone_bricks");placed++;}
+     else if(support.typeId!=="minecraft:air")break;
+    }
+    const rail=dim.getBlock({x:cell.x,y:y+1,z:cell.z});
+    if(!rail)throw new Error("Bridge railing chunk is not loaded.");
+    if(rail.typeId==="minecraft:air"){rail.setType("minecraft:stone_brick_wall");placed++;}
+   }
    // Transit stops: raised platforms, lighting and a visible station marker.
    if(cell.mode==="transit"&&cell.across===0&&cell.along%64===32){
     for(let offset=-2;offset<=2;offset++){
