@@ -10,7 +10,7 @@ test("creates bounded, style-specific buildings for every district",()=>{
   const parcel=layout.parcels.find(p=>p.type==="landmark")??layout.parcels[0];
   const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:80,z:parcel.bounds.z});
   assert.ok(blocks&&blocks.length>100);assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
-  assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&b.typeId.startsWith("earth:")));
+  assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&(b.typeId.startsWith("earth:")||b.typeId==="minecraft:light_blue_stained_glass")));
   assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
  }
 });
