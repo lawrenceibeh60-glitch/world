@@ -10,7 +10,7 @@ export function createCityBuildingJob(origin, dimensionId, ownerId, seed=1) {
   return { schemaVersion:1, status:"running", dimensionId, ownerId:ownerId.slice(0,128),
     origin:{x:origin.x,y:origin.y,z:origin.z}, seed:seed>>>0,
     districtIndex:0, parcelIndex:0, blockIndex:0, placed:0, skipped:0,
-    completedParcels:0, totalParcels:0, startedAt:Date.now(), updatedAt:Date.now() };
+    completedParcels:0, totalParcels:buildingParcels({origin,seed:seed>>>0}).length, startedAt:Date.now(), updatedAt:Date.now() };
 }
 
 function buildingParcels(job) {
