@@ -21,7 +21,7 @@ test("schema v1 and v2 saves migrate to player-first schema v3", () => {
       metrics: { regionVisits: 3 }
     };
     const state = loadWorldState(fakeWorld(JSON.stringify(legacy)));
-    assert.equal(state.schemaVersion, 3);
+    assert.equal(state.schemaVersion, 4);
     assert.equal(state.visitedRegions["minecraft:overworld:0:0"].visits, 3);
     assert.equal("settlements" in state, false);
     assert.equal(JSON.stringify(state).includes("citizens"), false);
@@ -31,8 +31,8 @@ test("schema v1 and v2 saves migrate to player-first schema v3", () => {
 test("malformed and unsupported state safely falls back to player-first defaults", () => {
   const malformed = loadWorldState(fakeWorld("{not-json"));
   const unsupported = loadWorldState(fakeWorld(JSON.stringify({ schemaVersion: 99 })));
-  assert.equal(malformed.schemaVersion, 3);
-  assert.equal(unsupported.schemaVersion, 3);
+  assert.equal(malformed.schemaVersion, 4);
+  assert.equal(unsupported.schemaVersion, 4);
   assert.equal("settlements" in malformed, false);
   assert.equal("settlements" in unsupported, false);
 });
@@ -44,7 +44,7 @@ test("save and reload preserve player-first world metadata", () => {
   saveWorldState(storage, state);
   const restored = loadWorldState(storage);
   assert.equal(restored.metrics.regionVisits, 42);
-  assert.equal(restored.schemaVersion, 3);
+  assert.equal(restored.schemaVersion, 4);
   assert.equal("settlements" in restored, false);
 });
 
