@@ -73,7 +73,9 @@ function onlinePlayer(world, name) {
 }
 
 function registerCommands(world, state, system) {
-  world.beforeEvents.chatSend.subscribe((event) => {
+  const chatSignal = world.beforeEvents.chatSend;
+  if (!chatSignal?.subscribe) return;
+  chatSignal.subscribe((event) => {
     if (!event.message.toLowerCase().startsWith(COMMAND_PREFIX)) return;
     event.cancel = true;
     const sender = event.sender;
@@ -129,9 +131,11 @@ export function registerPropertySystem(world, system, state) {
     event.cancel = true;
     system.run(() => reply(event.player, "This plot is protected by " + (getClaimAt(state.claims, event.dimension.id, event.block.location.x, event.block.location.z)?.ownerName ?? "its owner") + "."));
   });
-  world.beforeEvents.playerPlaceBlock.subscribe((event) => {
+  const placeSignal = world.beforeEvents.playerPlaceBlock;
+  if (placeSignal?.subscribe) placeSignal.subscribe((event) => {
     if (canBuildAt(state.claims, event.player, event.dimension.id, event.block.location)) return;
     event.cancel = true;
     system.run(() => reply(event.player, "You do not have build permission in this plot."));
   });
+  else console.warn("[PROJECT EARTH] Placement protection is unavailable in this runtime API; break protection remains active.");
 }
