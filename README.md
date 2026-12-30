@@ -23,7 +23,15 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 
 The current assets are an initial architectural kit, not finished cities. Slabs do not merge into double slabs. Columns, beams, cornices and pedestals use shared geometry with style-specific materials; placement, collision and visual quality still require in-game review. In-game and Android runtime verification is still pending.
 
-Example build commands:\n\n```text\n/earth:build classical house\n/earth:build coastal shop\n/earth:build futuristic hall\n/earth:build medieval pavilion\n```\n\nThe current house/shop/hall forms are structural shells using the existing block kit. Entrances and selected house window openings are left clear; doors, glass, interiors, furniture and utility blocks are not yet implemented.\n\n## Civilisation styles
+Example build commands:\n\n```text\n/earth:build classical house\n/earth:build coastal shop\n/earth:build futuristic hall\n/earth:build medieval pavilion\n```\n\nThe current house/shop/hall forms are structural shells using the existing block kit. Entrances and selected house window openings are left clear; doors, glass, interiors, furniture and utility blocks are not yet implemented.\n\n## Metropolitan city generation foundation
+
+- A deterministic six-city metropolitan footprint planner is now implemented in `scripts/systems/city-planner.js`.
+- The six distinct city districts are planned as a connected 3-by-2 region with dedicated connection corridors and reserved transit width.
+- The default ground footprint exceeds 100,000 blocks; district dimensions can be scaled up within bounded planner limits.
+- This is currently a planning subsystem, not a finished city builder. Terrain survey, road/transit routing, parcel generation, detailed buildings, landscaping, persistence, resumable placement and the `/earth:city` command remain to be implemented.
+- See `docs/CITY_GENERATION_ARCHITECTURE.md` for the generation architecture and safety/performance rules.
+
+## Civilisation styles
 
 The six design families are:
 - Futuristic / advanced
