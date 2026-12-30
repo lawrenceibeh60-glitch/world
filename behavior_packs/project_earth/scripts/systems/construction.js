@@ -50,7 +50,7 @@ export function createStructureBlueprint(style, structure, origin) {
   const builder=makeBuilder(origin), add=builder.add;
   for (let x=0;x<9;x++) for (let z=0;z<9;z++) add(x,0,z,palette.floor);
   // Three-sided enclosed shell with a style-matched frame and a deliberate entrance.
-  for (let y=1;y<=3;y++) {
+  for (let y=1;y<=2;y++) {
     for (let x=0;x<9;x++) {
       const frontOpening=structure==="shop" ? x>=3&&x<=5&&y<=2 : x===4&&y<=2;
       if (!frontOpening) add(x,y,0,(x===0||x===8)?palette.column:palette.floor);
@@ -66,13 +66,13 @@ export function createStructureBlueprint(style, structure, origin) {
   }
   // Reinforced corners and roof ring.
   for (const [x,z] of [[0,0],[0,8],[8,0],[8,8]]) {
-    for (let y=1;y<=3;y++) add(x,y,z,palette.column);
+    for (let y=1;y<=2;y++) add(x,y,z,palette.column);
   }
   for (let i=0;i<9;i++) {
-    add(i,4,0,palette.beam); add(i,4,8,palette.beam);
-    if (i>0&&i<8) { add(0,4,i,palette.beam); add(8,4,i,palette.beam); }
+    add(i,3,0,palette.beam); add(i,3,8,palette.beam);
+    if (i>0&&i<8) { add(0,3,i,palette.beam); add(8,3,i,palette.beam); }
   }
-  for (let x=0;x<9;x++) for (let z=0;z<9;z++) add(x,5,z,palette.roof);
+  for (let x=1;x<8;x++) for (let z=1;z<8;z++) add(x,4,z,palette.roof);
   return builder.blocks.length<=MAX_BLUEPRINT_BLOCKS?builder.blocks:null;
 }
 
