@@ -11,6 +11,7 @@ const required = [
   "behavior_packs/project_earth/scripts/systems/world-state.js",
   "behavior_packs/project_earth/scripts/systems/civilisation-styles.js",
   "behavior_packs/project_earth/scripts/systems/sovereign.js",
+  "behavior_packs/project_earth/scripts/systems/property.js",
   "resource_packs/project_earth/manifest.json",
   "resource_packs/project_earth/textures/terrain_texture.json",
   "resource_packs/project_earth/texts/languages.json",
