@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
+import { registerPropertySystem } from "./systems/property.js";
 
 const PROJECT_VERSION = "0.3.1";
 let worldState;
