@@ -13,11 +13,12 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 - Six original 64×64 pixel-art material textures.
 - Six Bedrock full-cube custom blocks and six matching half-slab prototypes.
 - Six style-matched ornamental column blocks and six horizontal beam blocks.
+- Six shallow cornice/trim blocks and six stepped pedestal blocks.
 - Slabs use a shared custom geometry model and top/bottom placement trait.
 - Static validation checks pack JSON, block definitions, geometry, localization and texture PNGs.
 - GitHub Actions validates, tests and packages the .mcaddon.
 
-The current assets are an initial architectural kit, not finished cities. Slabs do not merge into double slabs. Column and beam models use shared geometry with style-specific materials; their placement/orientation and collision still require in-game review. In-game and Android runtime verification is still pending.
+The current assets are an initial architectural kit, not finished cities. Slabs do not merge into double slabs. Columns, beams, cornices and pedestals use shared geometry with style-specific materials; placement, collision and visual quality still require in-game review. In-game and Android runtime verification is still pending.
 
 ## Civilisation styles
 
