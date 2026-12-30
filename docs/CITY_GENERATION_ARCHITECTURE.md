@@ -19,7 +19,7 @@ Each city needs its own street hierarchy, skyline silhouette, building grammar, 
 
 The current pure planner lays out six separate 192×192-block district footprints in a 3-by-2 arrangement. Planned corridors connect them, with reserved transit width. It returns exact district bounds, centres, corridor bounds, dimensions and a ground-area estimate. District size and corridor dimensions can be increased within bounded limits.
 
-This is a planning foundation only. It does not terraform terrain, place roads, create buildings, or register a player command yet.
+This is the planning foundation. Executable road and building passes now consume the plan incrementally; terrain survey and terrain adaptation remain incomplete.
 
 ## Generation pipeline to implement
 
@@ -44,4 +44,4 @@ This is a planning foundation only. It does not terraform terrain, place roads, 
 
 ## Current implementation status
 
-Implemented in this milestone: a pure, deterministic six-district footprint planner and automated unit tests. The existing `/earth:build` command still only builds small prototype structures in claimed plots. No full-city generation command exists yet. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
+Implemented: deterministic six-district footprint planner, parcel layouts, road foundation jobs, procedural building blueprint library, resumable building batches, `/earth:city plan|roads|buildings|status|pause|resume|cancel`, world-state checkpoints, and automated unit tests. Current generation is still a prototype: road foundations are flat and terrain-sensitive; building shells have no interiors, doors or glazing; parks are reserved but not landscaped; transit and bridges/tunnels are not built. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
