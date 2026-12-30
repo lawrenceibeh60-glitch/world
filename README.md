@@ -23,7 +23,7 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 
 The current assets are an initial architectural kit, not finished cities. Slabs do not merge into double slabs. Columns, beams, cornices and pedestals use shared geometry with style-specific materials; placement, collision and visual quality still require in-game review. In-game and Android runtime verification is still pending.
 
-Example build commands:\n\n```text\n/earth:build classical house\n/earth:build coastal shop\n/earth:build futuristic hall\n/earth:build medieval pavilion\n```\n\nThe current house/shop/hall forms are structural shells using the existing block kit. Entrances and selected house window openings are left clear; doors, glass, interiors, furniture and utility blocks are not yet implemented.\n\n## Metropolitan city generation foundation
+Example build commands:\n\n```text\n/earth:build classical house\n/earth:build coastal shop\n/earth:build futuristic hall\n/earth:build medieval pavilion\n```\n\nThe current house/shop/hall forms are structural shells using the existing block kit. The metropolitan generator now uses stained-glass window panels in its larger district building shells, but doors, complete interiors, furniture, utilities and building-specific room layouts remain future work.\n\n## Metropolitan city generation foundation
 
 - A deterministic six-city metropolitan footprint planner is now implemented in `scripts/systems/city-planner.js`.
 - The six distinct city districts are planned as a connected 3-by-2 region with dedicated connection corridors and reserved transit width.
@@ -39,12 +39,12 @@ The first city-generation subsystem is now present in the behavior pack:
 - Internal street grids and metropolitan boulevard corridors connecting the six district footprints.
 - A procedural building-blueprint library for all six styles, with bounded shells, floor plates, facade openings, columns, beams and stepped landmark crowns. These blueprints are tested but are not yet wired into the live city construction scheduler.
 - `/earth:city plan` reports the proposed metropolitan footprint and district parcel counts without changing the world.
-- `/earth:city roads` starts the first physical construction pass. It places a simple gray-concrete road foundation only into air blocks directly above solid ground, in bounded batches of 48 block checks per tick.
+- `/earth:city roads` starts a terrain-adaptive infrastructure pass. It samples nearby ground height per road cell, follows natural elevation without flattening, builds road/curb surfaces and reserved transit guideways, adds sparse streetlights, and skips occupied/claimed/unsupported cells in bounded batches.
 - `/earth:city buildings` starts a separate resumable building pass using the six district-specific procedural blueprint families. It places at most 48 block positions per tick and never replaces occupied blocks.
 - `/earth:city status`, `/earth:city pause`, `/earth:city resume` and `/earth:city cancel` manage both road and building jobs. Cancelling does not remove blocks already placed.
 - Road job progress is stored in world state so it can resume after a world reload. If a required chunk is unavailable, the job pauses instead of advancing past unloaded work.
 
-Important limits: the road pass is a first infrastructure prototype, not the completed metropolis. It does not flatten terrain, build bridges/tunnels, create transit rails, place buildings, furnish interiors, generate forests or gardens, or guarantee continuous roads across steep/uneven terrain. Positions with non-air targets, unsupported liquids or no solid ground are skipped. The road material is currently gray concrete. Procedural building blueprints are now connected to a resumable live scheduler. Landscaping, transit, detailed landmark finishing, interiors and terrain-aware adaptation remain subsequent engine layers. Runtime behaviour must be tested in the target Bedrock Android/server version.
+Major infrastructure foundation now includes terrain-following road elevations, curb/edge treatment, dashed centre markings, sparse streetlights, separate metropolitan transit guideway corridors, and park canopy trees/planting beds. The generator does not terraform or flatten terrain, and it refuses to overwrite occupied blocks or protected claims. Steep slopes, water crossings, bridges, tunnels, stations, switches, powered rail operation, road intersections, detailed street furniture, and fully navigable transit vehicles are not implemented yet. Building and road jobs pause safely when chunks are unavailable. In-game Android/server verification is still required.
 
 Example:
 
