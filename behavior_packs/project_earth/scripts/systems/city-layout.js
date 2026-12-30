@@ -15,22 +15,22 @@ function hash(seed, x, z, district) {
   return h >>> 0;
 }
 function rect(x,z,width,depth){return Object.freeze({x,z,width,depth});}
-export function createDistrictLayout(district, seed=1, blockSize=24){
+export function createDistrictLayout(district, seed=1, blockSize=32){
   if(!district||!district.bounds||!DISTRICT_PROGRAMS[district.id]) return null;
   const size=Math.max(16,Math.min(32,Math.floor(blockSize/8)*8));
-  const b=district.bounds, inset=12, parcels=[];
+  const b=district.bounds, inset=20, parcels=[];
   const startX=b.minX+inset, startZ=b.minZ+inset;
-  const cols=Math.floor((b.width-inset*2)/size), rows=Math.floor((b.depth-inset*2)/size);
+  const cols=Math.floor((b.width-inset*2)/size)+1, rows=Math.floor((b.depth-inset*2)/size)+1;
   const program=DISTRICT_PROGRAMS[district.id];
   for(let rz=0;rz<rows;rz++) for(let cx=0;cx<cols;cx++){
-    const x=startX+cx*size,z=startZ+rz*size;
+    if(cx===Math.floor(cols/2)||rz===Math.floor(rows/2)) continue;\n    const x=startX+cx*size,z=startZ+rz*size;
     const edge=cx===0||rz===0||cx===cols-1||rz===rows-1;
     const h=hash(seed,cx,rz,district.id);
     let type=program[h%program.length];
     if((cx===Math.floor(cols/2)&&rz===Math.floor(rows/2))||h%41===0) type="landmark";
     if(type==="park"&&edge&&h%3===0) type="park";
     const height=type==="landmark"?(district.id==="futuristic"?48:district.id==="classical"?32:district.id==="medieval"?28:district.id==="industrial"?24:20):type==="residential"?12+(h%13):type==="commercial"?16+(h%17):type==="civic"?18+(h%12):type==="utility"?10+(h%9):0;
-    parcels.push(Object.freeze({id:district.id+"-"+cx+"-"+rz,districtId:district.id,gridX:cx,gridZ:rz,type,bounds:rect(x,z,size-4,size-4),height,variant:h%6,seed:h}));
+    parcels.push(Object.freeze({id:district.id+"-"+cx+"-"+rz,districtId:district.id,gridX:cx,gridZ:rz,type,bounds:rect(x,z,size-8,size-8),height,variant:h%6,seed:h}));
   }
   return Object.freeze({districtId:district.id,blockSize:size,columns:cols,rows,parcels:Object.freeze(parcels)});
 }
