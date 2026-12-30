@@ -1,4 +1,4 @@
-import { system, world } from "@minecraft/server";
+import { system, world, CustomCommandParamType, CustomCommandPermissionLevel } from "@minecraft/server";
 import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
@@ -14,7 +14,7 @@ try {
   worldState = loadWorldState(world);
   system.beforeEvents.startup.subscribe((event) => {
     try {
-      registerPropertyCommands(event.customCommandRegistry, world, system, worldState);
+      registerPropertyCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
       log("Player plot commands registered.");
     } catch (error) {
       log("Plot command registration failed: " + String(error));
