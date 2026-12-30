@@ -48,7 +48,7 @@ export function registerCityCommands(registry,world,system,state,commandTypes){
     if(active(buildings))return tell(player,"A building job is already active.");
     const next=createCityBuildingJob(loc,player.dimension.id,player.id,Date.now()>>>0);if(!next)return tell(player,"Could not create a safe building job.");
     state.cityBuildingJob=next;
-    tell(player,"Started procedural building generation. It places bounded district buildings in batches of "+CITY_BUILDING_BLOCKS_PER_TICK+" blocks per tick, never clearing occupied blocks. Use /earth:city status.");return;
+    tell(player,"Started terrain-anchored procedural building generation. It samples each parcel ground level and places bounded buildings in batches of "+CITY_BUILDING_BLOCKS_PER_TICK+" blocks per tick, never clearing occupied blocks. Use /earth:city status.");return;
    }
   }catch(error){tell(player,"City command failed safely: "+String(error));}});
  });
@@ -153,8 +153,25 @@ export function tickCityBuildingJob(world,system,state){
  try{
   const dim=world.getDimension(job.dimensionId),batch=getCityBuildingBatch(job,CITY_BUILDING_BLOCKS_PER_TICK);
   let placed=0,skipped=0;
+  const parcelBaseY=new Map();
   for(const block of batch.blocks){
-   const target=dim.getBlock({x:block.x,y:block.y,z:block.z});
+   const anchorKey=block.anchorX+","+block.anchorZ;
+   let baseY=parcelBaseY.get(anchorKey);
+   if(baseY===undefined){
+    let groundY=null;
+    for(let scanY=job.origin.y+16;scanY>=job.origin.y-16;scanY--){
+     const probe=dim.getBlock({x:block.anchorX,y:scanY,z:block.anchorZ});
+     if(!probe)throw new Error("A required building parcel chunk is not loaded. Move closer and resume.");
+     const id=probe.typeId;
+     if(id==="minecraft:air"||id.includes("water")||id.includes("lava")||id.includes("leaves")||id==="minecraft:tall_grass"||id==="minecraft:short_grass")continue;
+     groundY=scanY;break;
+    }
+    if(groundY===null){parcelBaseY.set(anchorKey,null);skipped++;continue;}
+    baseY=groundY+1;parcelBaseY.set(anchorKey,baseY);
+   }
+   if(baseY===null){skipped++;continue;}
+   const targetY=block.y+(baseY-job.origin.y);
+   const target=dim.getBlock({x:block.x,y:targetY,z:block.z});
    if(!target)throw new Error("A required building chunk is not loaded. Move closer and resume.");
    if(!canBuildAt(state.claims,{id:job.ownerId},job.dimensionId,{x:block.x,z:block.z})||target.typeId!=="minecraft:air"){skipped++;continue;}
    target.setType(block.typeId);placed++;
