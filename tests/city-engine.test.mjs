@@ -41,3 +41,11 @@ test("road cells retain axis metadata for correctly aligned rail corridors",()=>
  assert.ok(transit.length>0);
  assert.ok(transit.every(cell=>cell.axis==="x"||cell.axis==="z"));
 });
+
+test("non-transit road cells reserve two-block sidewalks on both sides",()=>{
+ const job=createRoadJob({x:0,y:64,z:0},"minecraft:overworld",11);
+ const batch=getRoadJobBatch(job,1);
+ const cell=batch.cells[0];
+ assert.equal(cell.roadwayWidth,3);
+ assert.equal(cell.width,7);
+});
