@@ -2,11 +2,13 @@
 
 ## Scope
 
-This standard governs the first Bedrock architectural material family. The repository now contains six full-cube materials and six matching half-slab prototypes. All shapes use Behavior Pack block definitions and Resource Pack geometry/textures. Doors, connected systems, stairs and larger architectural pieces remain separate milestones.
+This standard governs the first Bedrock architectural material family. The repository now contains six full-cube materials, six matching half-slab prototypes, six ornamental column blocks and six horizontal beam blocks. All shapes use Behavior Pack block definitions and Resource Pack geometry/textures. Doors, connected systems, stairs and larger architectural pieces remain separate milestones.
 
 ## Stable format contract
 
 Block definitions use format version 1.21.80 and explicitly pair `minecraft:geometry` with `minecraft:material_instances`. Full cubes use `minecraft:geometry.full_block`; the half slabs use the shared Resource Pack geometry `geometry.pe_half_slab`. Item visuals declare their geometry and material instances separately.
+
+Columns use a shared three-part ornamental geometry (base, shaft and capital); beams use a shared horizontal rectangular geometry. Both families reuse each style's material texture. Column collision is conservatively full-block; beam collision follows its narrow horizontal shape. Their actual placement, visual bounds and collision feel still require runtime review.
 
 The slabs use the `minecraft:placement_position` trait with `minecraft:vertical_half`, plus matching half-height collision and selection boxes. A placement permutation translates top-half slabs upward. This reproduces top/bottom slab placement; **it does not merge two slabs into a double slab**. See Microsoft's [custom block tutorial](https://learn.microsoft.com/en-us/minecraft/creator/documents/addcustomdieblock?view=minecraft-bedrock-stable), [geometry reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_geometry?view=minecraft-bedrock-stable), [placement-position trait](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/traits/placement_position?view=minecraft-bedrock-stable), and [advanced custom block tutorial](https://learn.microsoft.com/en-us/minecraft/creator/documents/advancedcustomblocks?view=minecraft-bedrock-stable).
 
@@ -17,7 +19,7 @@ Each block declares the `construction` creative category and has a localized Eng
 - Project namespace: `earth`.
 - Resource texture keys use the `pe_` prefix.
 - Block identifiers are lowercase snake_case after the namespace.
-- Every style's full cube and slab intentionally share that style's texture key.
+- Every style's full cube, slab, column and beam intentionally share that style's texture key.
 - Do not rename identifiers after public release without a migration/deprecation plan.
 
 ## Texture standard
@@ -58,6 +60,6 @@ Automated checks verify pack JSON, block identifiers, required components, local
 
 ## Deliberate limitations
 
-The current catalogue contains opaque full cubes and one top/bottom half-slab shape per style. Slabs do not combine into double slabs. No custom stairs, fences, panes, doors, windows, furniture, animated blocks or connected textures are claimed. Those need their own tested geometry and behaviour definitions.
+The current catalogue contains opaque full cubes, one top/bottom half-slab shape, one ornamental column and one horizontal beam per style. Slabs do not combine into double slabs. No custom stairs, fences, panes, doors, windows, furniture, animated blocks or connected textures are claimed. Those need their own tested geometry and behaviour definitions.
 
 Do not create hundreds of near-identical palette variants. Build coherent material families and architectural modules first.
