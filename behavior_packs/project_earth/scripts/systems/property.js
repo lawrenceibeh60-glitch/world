@@ -72,36 +72,37 @@ function onlinePlayer(world, name) {
   return world.getAllPlayers().find((candidate) => candidate.name.toLowerCase() === wanted);
 }
 
-function registerCommands(world, state, system) {
-  const chatSignal = world.beforeEvents.chatSend;
-  if (!chatSignal?.subscribe) return;
-  chatSignal.subscribe((event) => {
-    if (!event.message.toLowerCase().startsWith(COMMAND_PREFIX)) return;
-    event.cancel = true;
-    const sender = event.sender;
-    const parts = event.message.trim().split(/\\s+/);
-    const command = (parts[1] ?? "help").toLowerCase();
+export function registerPropertyCommands(registry, world, system, state) {
+  registry.registerEnum("earth:plot_action", ["claim", "unclaim", "info", "trust", "untrust"]);
+  registry.registerCommand({
+    name: "earth:plot",
+    description: "Manage your PROJECT EARTH plot and trusted builders",
+    permissionLevel: "any",
+    mandatoryParameters: [{ type: "enum", name: "earth:plot_action" }],
+    optionalParameters: [{ type: "string", name: "playerName" }]
+  }, (origin, args) => {
+    const sender = origin.sourceEntity;
+    if (!sender || sender.typeId !== "minecraft:player") return;
+    const action = args[0];
+    const targetName = typeof args[1] === "string" ? args[1] : "";
     system.run(() => {
       try {
         const location = sender.location;
         const dimensionId = sender.dimension.id;
-        if (command === "claim") {
+        if (action === "claim") {
           const result = claimPlot(state, sender, location, dimensionId);
-          reply(sender, result.ok ? "Plot claimed. This 16×16 area is protected. You can trust players with !earth trust <exact-name>." : reasonText(result.reason));
-        } else if (command === "unclaim") {
+          reply(sender, result.ok ? "Plot claimed. This 16×16 area is protected. Use /earth:plot trust <playerName> to invite a builder." : reasonText(result.reason));
+        } else if (action === "unclaim") {
           const result = unclaimPlot(state, sender, location, dimensionId);
           reply(sender, result.ok ? "Your plot is now unclaimed." : reasonText(result.reason));
-        } else if (command === "trust" || command === "untrust") {
-          const targetName = parts.slice(2).join(" ");
+        } else if (action === "trust" || action === "untrust") {
           const target = onlinePlayer(world, targetName);
-          if (!target) return reply(sender, "That exact player must be online. Usage: !earth trust <exact-name>");
-          const result = setTrustedPlayer(state, sender, location, dimensionId, target, command === "trust");
-          reply(sender, result.ok ? (command === "trust" ? target.name + " can now build here." : target.name + " can no longer build here.") : reasonText(result.reason));
-        } else if (command === "info") {
+          if (!target) return reply(sender, "That exact player must be online. Usage: /earth:plot trust <playerName>");
+          const result = setTrustedPlayer(state, sender, location, dimensionId, target, action === "trust");
+          reply(sender, result.ok ? (action === "trust" ? target.name + " can now build here." : target.name + " can no longer build here.") : reasonText(result.reason));
+        } else if (action === "info") {
           const claim = getClaimAt(state.claims, dimensionId, location.x, location.z);
           reply(sender, claim ? "Claim owner: " + claim.ownerName + ". Trusted builders: " + (claim.trusted?.length ?? 0) + "." : "This 16×16 plot is unclaimed.");
-        } else {
-          reply(sender, "Commands: !earth claim | !earth unclaim | !earth info | !earth trust <exact-name> | !earth untrust <exact-name>");
         }
       } catch (error) {
         reply(sender, "That action could not be completed safely: " + String(error));
@@ -125,7 +126,6 @@ function reasonText(reason) {
 }
 
 export function registerPropertySystem(world, system, state) {
-  registerCommands(world, state, system);
   world.beforeEvents.playerBreakBlock.subscribe((event) => {
     if (canBuildAt(state.claims, event.player, event.dimension.id, event.block.location)) return;
     event.cancel = true;
