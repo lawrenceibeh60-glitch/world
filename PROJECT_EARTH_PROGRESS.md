@@ -95,3 +95,11 @@ Never promote a feature to a stronger status without evidence.
 | Damaged floral texture checksum repaired | IMPLEMENTED | New PNG generated with valid chunk CRCs and complete image stream |
 | PNG validation strengthened | IMPLEMENTED | Validator checks chunk boundaries, CRCs, IEND, dimensions, 8-bit RGBA format and zlib image-data decode |
 | Texture rendering in Minecraft Android | PENDING | Must still be confirmed in the target Bedrock runtime; CI cannot render the game |
+
+
+## Full metropolitan generation command
+
+- `/earth:city start` — starts road/transit foundations and all six city building passes together, using one deterministic seed and the player current location as the metropolitan origin.
+- `/earth:city status` — reports each pass independently, including placed/skipped positions and building parcel progress.
+- `/earth:city pause`, `/earth:city resume`, `/earth:city cancel` — controls both active passes.
+- Generation is incremental and chunk-dependent. Bedrock does not provide this script with a safe general-purpose mechanism to keep the entire distant metropolis force-loaded. Travel near the next construction area; if a pass pauses because a chunk is unloaded, move near that area and resume. This is not a one-command instant map fill.

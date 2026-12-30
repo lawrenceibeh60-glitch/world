@@ -10,7 +10,7 @@ function active(job){return job&&["running","paused"].includes(job.status);}
 function naturalTerrain(id){return ["minecraft:stone","minecraft:granite","minecraft:diorite","minecraft:andesite","minecraft:deepslate","minecraft:cobblestone","minecraft:dirt","minecraft:coarse_dirt","minecraft:grass_block","minecraft:gravel","minecraft:tuff","minecraft:calcite","minecraft:sandstone","minecraft:red_sandstone","minecraft:clay","minecraft:mud"].includes(id);}
 
 export function registerCityCommands(registry,world,system,state,commandTypes){
- registry.registerEnum("earth:city_action",["plan","roads","buildings","status","pause","resume","cancel"]);
+ registry.registerEnum("earth:city_action",["plan","start","roads","buildings","status","pause","resume","cancel"]);
  registry.registerCommand({name:"earth:city",description:"Plan and incrementally construct the six-city metropolitan region",permissionLevel:commandTypes.CustomCommandPermissionLevel.Any,mandatoryParameters:[{type:commandTypes.CustomCommandParamType.Enum,name:"earth:city_action"}]},(origin,args)=>{
   const player=origin.sourceEntity;if(!player||player.typeId!=="minecraft:player")return;
   const action=args[0];
@@ -23,9 +23,21 @@ export function registerCityCommands(registry,world,system,state,commandTypes){
     tell(player,"Planning only: this command does not alter terrain.");return;
    }
    const road=state.cityRoadJob,buildings=state.cityBuildingJob;
+   if(action==="start"){
+    if(active(road)||active(buildings))return tell(player,"A metropolitan generation job is already active. Use /earth:city status, /earth:city pause or /earth:city resume.");
+    const seed=Date.now()>>>0;
+    const nextRoad=createRoadJob(loc,player.dimension.id,seed);
+    const nextBuildings=createCityBuildingJob(loc,player.dimension.id,player.id,seed);
+    if(!nextRoad||!nextBuildings)return tell(player,"Could not safely initialise both city generation passes.");
+    nextRoad.ownerId=player.id;state.cityRoadJob=nextRoad;state.cityBuildingJob=nextBuildings;
+    tell(player,"FULL METROPOLITAN GENERATION STARTED: road/transit foundations and all six city building districts are queued.");
+    tell(player,"Both passes run incrementally at "+CITY_ROAD_BLOCKS_PER_TICK+" road checks and "+CITY_BUILDING_BLOCKS_PER_TICK+" building blocks per tick. This is progressive generation, not an instant world fill.");
+    tell(player,"Keep the target area and next work area loaded by travelling with the build. If a job pauses on an unloaded chunk, move near that area and use /earth:city resume.");
+    tell(player,"Track progress with /earth:city status. Stop safely with /earth:city pause or /earth:city cancel.");return;
+   }
    if(action==="status"){
-    tell(player,road?"Roads: "+road.status+" — "+road.placed+" placed, "+road.skipped+" skipped.":"Roads: no job.");
-    tell(player,buildings?"Buildings: "+buildings.status+" — "+buildings.placed+" placed, "+buildings.skipped+" skipped; "+buildings.completedParcels+" parcels processed.":"Buildings: no job.");return;
+    tell(player,road?"Road/transit: "+road.status+" — "+road.placed+" placed, "+road.skipped+" skipped.":"Roads: no job.");
+    tell(player,buildings?"Six-city buildings: "+buildings.status+" — "+buildings.placed+" placed, "+buildings.skipped+" skipped; "+buildings.completedParcels+"/"+buildings.totalParcels+" parcels processed.":"Six-city buildings: no job.");return;
    }
    if(action==="pause"||action==="resume"||action==="cancel"){
     const jobs=[["roads",road],["buildings",buildings]].filter(([,j])=>j);

@@ -32,6 +32,10 @@ This is the planning foundation. Executable road, transit-guideway and building 
 7. Schedule bounded chunk/region work, persist checkpoints, and support pause/resume/cancel.
 8. Validate the completed plan and report skipped or failed parcels.
 
+## Full generation entry point
+
+Use `/earth:city start` to initialise the road/transit and building jobs together. The two jobs remain independently checkpointed and can pause/resume independently when a target chunk is not loaded. Bedrock chunk availability is player/server controlled; the add-on does not claim to force-load the entire metropolitan footprint. Move near the next work region and run `/earth:city resume` after an unloaded-chunk pause.
+
 ## Scale and performance rules
 
 - Never attempt to place the entire metropolis in one tick or one command callback.
@@ -44,4 +48,4 @@ This is the planning foundation. Executable road, transit-guideway and building 
 
 ## Current implementation status
 
-Implemented: deterministic six-district footprint planner, parcel layouts, road foundation jobs, terrain-adaptive dry roads, raised bridge decks with water-only supports, natural-terrain tunnel excavation with a three-block clearance preflight and tunnel lighting, separate rail guideways with axis-aligned rail placement, paired passenger platforms and station lighting, streetlights, park trees and planting beds, procedural building blueprint generation, resumable building batches, `/earth:city plan|roads|buildings|status|pause|resume|cancel`, world-state checkpoints, and automated unit tests. Remaining infrastructure work includes engineered steep-slope routes, robust grade-separated highway interchanges, transit switches/powered rail operation, vehicle/rail service behaviour, detailed station buildings, sidewalks and crosswalks, and a full terrain/biome landscaping pass. Building interiors, doors, furniture and utilities also remain incomplete. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.
+Implemented: deterministic six-district footprint planner, parcel layouts, road foundation jobs, terrain-adaptive dry roads, raised bridge decks with water-only supports, natural-terrain tunnel excavation with a three-block clearance preflight and tunnel lighting, separate rail guideways with axis-aligned rail placement, paired passenger platforms and station lighting, streetlights, park trees and planting beds, procedural building blueprint generation, resumable building batches, `/earth:city plan|start|roads|buildings|status|pause|resume|cancel`, world-state checkpoints, and automated unit tests. Remaining infrastructure work includes engineered steep-slope routes, robust grade-separated highway interchanges, transit switches/powered rail operation, vehicle/rail service behaviour, detailed station buildings, sidewalks and crosswalks, and a full terrain/biome landscaping pass. Building interiors, doors, furniture and utilities also remain incomplete. Bedrock runtime, Android performance and multiplayer behaviour remain unverified.

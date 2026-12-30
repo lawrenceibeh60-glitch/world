@@ -39,10 +39,11 @@ The first city-generation subsystem is now present in the behavior pack:
 - Internal street grids and metropolitan boulevard corridors connecting the six district footprints.
 - A procedural building-blueprint library for all six styles, with bounded shells, floor plates, facade openings, columns, beams and stepped landmark crowns. These blueprints are consumed by the resumable city-building scheduler.
 - `/earth:city plan` reports the proposed metropolitan footprint and district parcel counts without changing the world.
+- `/earth:city start` starts both the six-city road/transit foundation pass and the six-district building pass together. This is the main full-metropolis generation command.
 - `/earth:city roads` starts a terrain-adaptive infrastructure pass. It samples nearby ground height per road cell, follows natural elevation without flattening, builds road/curb surfaces and reserved transit guideways, adds sparse streetlights, and skips occupied/claimed/unsupported cells in bounded batches.
 - `/earth:city buildings` starts a separate resumable building pass using the six district-specific procedural blueprint families. It places at most 48 block positions per tick and never replaces occupied blocks.
 - `/earth:city status`, `/earth:city pause`, `/earth:city resume` and `/earth:city cancel` manage both road and building jobs. Cancelling does not remove blocks already placed.
-- Road job progress is stored in world state so it can resume after a world reload. If a required chunk is unavailable, the job pauses instead of advancing past unloaded work.
+- Road and building job progress is stored in world state so it can resume after a world reload. If a required chunk is unavailable, that job pauses instead of advancing past unloaded work. Bedrock script jobs do not automatically force-load the entire metropolis: keep the active work area loaded by travelling near it, then run `/earth:city resume` after an unloaded-chunk pause.
 
 Major infrastructure now includes terrain-following road elevations, two-block sidewalks on both sides of non-transit roads, curb/edge treatment, zebra crossings at the street grid, dashed centre markings, sparse streetlights, separate metropolitan transit corridors, axis-aligned rail track blocks, paired passenger platforms and station lighting, raised bridge decks over water with supports placed only through water, and natural-terrain tunnel sections with a three-block clearance preflight and lighting. Parks include canopy trees and planting beds. The generator does not flatten terrain and checks protected claims and occupied construction targets. It is still not a complete operating transit system: switches, powered rail service, detailed station buildings, engineered steep-slope routes and grade-separated highway interchanges remain future work. Vehicle simulation is outside the project scope. Building and road jobs pause safely when chunks are unavailable. In-game Android/server verification is still required.
 
@@ -50,7 +51,7 @@ Example:
 
 ```text
 /earth:city plan
-/earth:city roads
+/earth:city start
 /earth:city status
 /earth:city pause
 /earth:city resume
