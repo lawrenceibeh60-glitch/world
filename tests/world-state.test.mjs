@@ -11,8 +11,8 @@ function fakeWorld(initialValue) {
   };
 }
 
-test("schema v1 and v2 saves migrate to player-first schema v3", () => {
-  for (const schemaVersion of [1, 2]) {
+test("schema v1 and v2 saves migrate to player-first schema v4", () => {
+  for (const schemaVersion of [1, 2, 3]) {
     const legacy = {
       schemaVersion,
       createdAt: 123,
