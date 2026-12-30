@@ -1,6 +1,6 @@
 # PROJECT EARTH — Progress Ledger
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 Current release line: 0.3.1 — player-first foundation, architectural materials and property foundation
 Target: Minecraft Bedrock Edition on Android, with multiplayer server support
 
@@ -23,7 +23,7 @@ Never promote a feature to a stronger status without evidence.
 | Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests version 0.3.1 |
 | Stable Script API dependency | IMPLEMENTED | @minecraft/server 2.12.0 |
 | Player ability controls | IMPLEMENTED | Existing prototype; in-game test pending |
-| Versioned persistent world state | IMPLEMENTED | Schema v3 |
+| Versioned persistent world state | IMPLEMENTED | Schema v4 |
 | Schema v1/v2 migration | IMPLEMENTED | Region history retained; legacy settlement/citizen data discarded |
 | Bounded player-region tracking | IMPLEMENTED | Max 128 retained records |
 | Player-owned land claims | IMPLEMENTED | 16×16 chunk-aligned plots; max 96 claims per world and 6 per player |
@@ -59,7 +59,7 @@ Never promote a feature to a stronger status without evidence.
 | Player property and ownership | IMPLEMENTED | Chunk-aligned owner claims, build protection and trusted builders; in-game test pending |
 | Player-operated businesses and economy | PLANNED |
 | Player employment and trade | PLANNED |
-| Roads, transit and public infrastructure | PLANNED |
+| Roads, transit and public infrastructure | AUTOMATED TESTED | Six-district roads, sidewalks, zebra crossings, bridge decks, natural-rock tunnels, rail guideways, platforms and lighting; no powered service or vehicles |
 | Governance and civic systems | PLANNED |
 | Natural continent/world layout | PLANNED |
 | Android and dedicated-server runtime tests | PLANNED |
