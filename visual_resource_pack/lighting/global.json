@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:lighting_settings": {
+    "description": {
+      "identifier": "cinematic_bedrock:default_lighting"
+    },
+    "directional_lights": {
+      "orbital": {
+        "sun": {
+          "illuminance": {
+            "0.0": 100000.0,
+            "0.20": 52000.0,
+            "0.25": 18000.0,
+            "0.30": 900.0,
+            "0.50": 0.8,
+            "0.70": 900.0,
+            "0.75": 18000.0,
+            "0.80": 52000.0,
+            "1.0": 100000.0
+          },
+          "color": {
+            "0.0": [255, 250, 238],
+            "0.20": [255, 218, 181],
+            "0.25": [255, 174, 125],
+            "0.50": [120, 145, 190],
+            "0.75": [255, 180, 132],
+            "0.80": [255, 224, 190],
+            "1.0": [255, 250, 238]
+          }
+        },
+        "moon": {
+          "illuminance": 0.32,
+          "color": [166, 190, 235]
+        },
+        "orbital_offset_degrees": 3.0
+      },
+      "flash": {
+        "illuminance": 5.0,
+        "color": [225, 235, 255]
+      }
+    },
+    "emissive": {
+      "desaturation": 0.12
+    },
+    "ambient": {
+      "illuminance": 0.035,
+      "color": [205, 218, 240]
+    },
+    "sky": {
+      "intensity": 0.92
+    }
+  }
+}
