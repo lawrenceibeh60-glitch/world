@@ -36,7 +36,7 @@ test("road surface classifier raises bridge decks above water and follows dry te
 });
 test("road cells retain axis metadata for correctly aligned rail corridors",()=>{
  const job=createRoadJob({x:0,y:64,z:0},"minecraft:overworld",7);
- const batch=getRoadJobBatch(job,100000);
+ const batch=getRoadJobBatch(job,200000);
  const transit=batch.cells.filter(cell=>cell.mode==="transit");
  assert.ok(transit.length>0);
  assert.ok(transit.every(cell=>cell.axis==="x"||cell.axis==="z"));
