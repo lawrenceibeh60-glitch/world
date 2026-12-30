@@ -46,7 +46,11 @@ export function getCityBuildingBatch(job, limit=CITY_BUILDING_BLOCKS_PER_TICK) {
     if (!blueprint || blueprint.length===0) {
       flatIndex++; blockIndex=0; continue;
     }
-    while (blockIndex<blueprint.length && blocks.length<limit) blocks.push(blueprint[blockIndex++]);
+    const anchorX=entry.parcel.bounds.x+Math.floor(entry.parcel.bounds.width/2);
+    const anchorZ=entry.parcel.bounds.z+Math.floor(entry.parcel.bounds.depth/2);
+    while (blockIndex<blueprint.length && blocks.length<limit) {
+      blocks.push({...blueprint[blockIndex++],anchorX,anchorZ});
+    }
     if (blockIndex>=blueprint.length) { flatIndex++; blockIndex=0; }
   }
   return {blocks,next:{districtIndex:flatIndex,parcelIndex:0,blockIndex},done:flatIndex>=entries.length,
