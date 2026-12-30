@@ -2,6 +2,7 @@ import { system, world, CustomCommandParamType, CustomCommandPermissionLevel } f
 import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
+import { registerConstructionCommands } from "./systems/construction.js";
 
 const PROJECT_VERSION = "0.3.1";
 let worldState;
@@ -15,6 +16,7 @@ try {
   system.beforeEvents.startup.subscribe((event) => {
     try {
       registerPropertyCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
+      registerConstructionCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
       log("Player plot commands registered.");
     } catch (error) {
       log("Plot command registration failed: " + String(error));
