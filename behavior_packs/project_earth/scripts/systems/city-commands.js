@@ -1,6 +1,7 @@
 import { createCityPlan } from "./city-planner.js";
 import { summariseCityLayout } from "./city-layout.js";
 import { createRoadJob, getRoadJobBatch, advanceRoadJob, CITY_ROAD_BLOCKS_PER_TICK } from "./city-engine.js";
+import { canBuildAt } from "./property.js";
 
 function tell(player,message){player.sendMessage("[PROJECT EARTH] "+message);}
 export function registerCityCommands(registry,world,system,state,commandTypes){
@@ -24,6 +25,7 @@ export function registerCityCommands(registry,world,system,state,commandTypes){
    if(action==="roads"){
     if(job&&["running","paused"].includes(job.status))return tell(player,"A city road job is already active. Use status, pause, resume or cancel.");
     const next=createRoadJob(loc,player.dimension.id,Date.now()>>>0);
+    next.ownerId=player.id;
     if(!next)return tell(player,"Could not create a safe city road job.");
     state.cityRoadJob=next;
     tell(player,"Started the six-city road foundation. It builds only into air above solid ground, in batches of "+CITY_ROAD_BLOCKS_PER_TICK+" checks per tick. Unloaded chunks may pause progress; stay near the active construction area. Use /earth:city status to monitor it.");
@@ -43,6 +45,7 @@ export function tickCityRoadJob(world,system,state){
    const target=dim.getBlock({x,y,z});
    const below=dim.getBlock({x,y:y-1,z});
    if(!target||!below)throw new Error("A required chunk is not currently available. Move closer to the construction area and resume.");
+   if(!canBuildAt(state.claims,{id:job.ownerId??""},job.dimensionId,{x,z})){skipped++;continue;}
    if(target.typeId!=="minecraft:air"){skipped++;continue;}
    if(below.typeId==="minecraft:air"||below.typeId.includes("water")||below.typeId.includes("lava")){skipped++;continue;}
    target.setType("minecraft:gray_concrete");placed++;
