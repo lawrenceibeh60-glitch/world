@@ -16,7 +16,7 @@ export function getRoadJobBatch(job, limit=CITY_ROAD_BLOCKS_PER_TICK){
   const road=roads[roadIndex],length=road.end-road.start+1,half=Math.floor(road.width/2),total=length*road.width;
   if(cellIndex>=total){roadIndex++;cellIndex=0;continue;}
   const along=Math.floor(cellIndex/road.width),across=cellIndex%road.width-half; cellIndex++;
-  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along}:{x:road.start+along,z:road.coordinate+across});
+  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along,across,along,width:road.width,mode:road.mode??"street"}:{x:road.start+along,z:road.coordinate+across,across,along,width:road.width,mode:road.mode??"street"});
  }
  return {cells,next:{roadIndex,cellIndex},done:roadIndex>=roads.length};
 }
