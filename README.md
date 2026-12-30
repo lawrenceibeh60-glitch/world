@@ -9,7 +9,7 @@ Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, c
 
 - Stable Script API entry point using @minecraft/server 2.12.0.
 - Player-owned 16×16 plot claims with server-side build/break protection, owner-only release, and per-plot trusted builders.
-- In-game property commands: `!earth claim`, `!earth unclaim`, `!earth info`, `!earth trust <exact-name>`, and `!earth untrust <exact-name>`.
+- In-game property commands: `/earth:plot claim`, `/earth:plot unclaim`, `/earth:plot info`, `/earth:plot trust <playerName>`, and `/earth:plot untrust <playerName>` using Bedrock's native custom-command registry.
 - Versioned world-state schema v3 with legacy citizen simulation data removed.
 - Six data-driven civilisation style identities.
 - Six original 64×64 pixel-art material textures.
