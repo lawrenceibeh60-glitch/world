@@ -2,6 +2,21 @@ import { createCityPlan } from "./city-planner.js";
 import { createRoadNetwork } from "./city-layout.js";
 
 export const CITY_ROAD_BLOCKS_PER_TICK = 48;
+
+export function classifyRoadSurface(samples, originY) {
+ if(!Array.isArray(samples)||!Number.isInteger(originY)) return null;
+ let groundY=null,waterlineY=null;
+ for(const sample of samples){
+  if(!sample||!Number.isInteger(sample.y)||typeof sample.typeId!=="string") continue;
+  const id=sample.typeId;
+  if(id.includes("water")){waterlineY=waterlineY===null?sample.y:Math.max(waterlineY,sample.y);continue;}
+  if(id==="minecraft:air"||id.includes("leaves")||id==="minecraft:grass"||id==="minecraft:tall_grass"||id==="minecraft:short_grass"||id.includes("lava")) continue;
+  groundY=groundY===null?sample.y:Math.max(groundY,sample.y);
+ }
+ if(groundY===null)return null;
+ const bridge=waterlineY!==null&&waterlineY>groundY;
+ return {groundY,waterlineY,bridge,deckY:bridge?waterlineY+2:groundY+1};
+}
 export function createRoadJob(origin, dimensionId, seed=1){
  if(!origin||![origin.x,origin.y,origin.z].every(Number.isInteger)||typeof dimensionId!=="string") return null;
  const plan=createCityPlan({x:origin.x,z:origin.z});
@@ -16,7 +31,7 @@ export function getRoadJobBatch(job, limit=CITY_ROAD_BLOCKS_PER_TICK){
   const road=roads[roadIndex],length=road.end-road.start+1,half=Math.floor(road.width/2),total=length*road.width;
   if(cellIndex>=total){roadIndex++;cellIndex=0;continue;}
   const along=Math.floor(cellIndex/road.width),across=cellIndex%road.width-half; cellIndex++;
-  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along,across,along,width:road.width,axis:road.axis,mode:road.mode??"street"}:{x:road.start+along,z:road.coordinate+across,across,along,width:road.width,mode:road.mode??"street"});
+  cells.push(road.axis==="z"?{x:road.coordinate+across,z:road.start+along,across,along,width:road.width,axis:road.axis,mode:road.mode??"street"}:{x:road.start+along,z:road.coordinate+across,across,along,width:road.width,axis:road.axis,mode:road.mode??"street"});
  }
  return {cells,next:{roadIndex,cellIndex},done:roadIndex>=roads.length};
 }
