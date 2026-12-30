@@ -3,6 +3,7 @@ import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/wo
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
 import { registerConstructionCommands } from "./systems/construction.js";
+import { registerCityCommands, tickCityRoadJob } from "./systems/city-commands.js";
 
 const PROJECT_VERSION = "0.3.1";
 let worldState;
@@ -17,7 +18,8 @@ try {
     try {
       registerPropertyCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
       registerConstructionCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
-      log("Player plot commands registered.");
+      registerCityCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
+      log("Player plot, construction and city commands registered.");
     } catch (error) {
       log("Plot command registration failed: " + String(error));
     }
@@ -32,6 +34,7 @@ try {
 system.runInterval(() => {
   if (!worldState) return;
   try {
+    tickCityRoadJob(world, system, worldState);
     for (const player of world.getAllPlayers()) {
       recordPlayerRegion(worldState, player);
       tickSovereignAbilities(player);
