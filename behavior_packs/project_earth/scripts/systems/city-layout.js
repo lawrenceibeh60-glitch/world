@@ -23,7 +23,8 @@ export function createDistrictLayout(district, seed=1, blockSize=32){
   const cols=Math.floor((b.width-inset*2)/size)+1, rows=Math.floor((b.depth-inset*2)/size)+1;
   const program=DISTRICT_PROGRAMS[district.id];
   for(let rz=0;rz<rows;rz++) for(let cx=0;cx<cols;cx++){
-    if(cx===Math.floor(cols/2)||rz===Math.floor(rows/2)) continue;\n    const x=startX+cx*size,z=startZ+rz*size;
+    if(cx===Math.floor(cols/2)||rz===Math.floor(rows/2)) continue;
+    const x=startX+cx*size,z=startZ+rz*size;
     const edge=cx===0||rz===0||cx===cols-1||rz===rows-1;
     const h=hash(seed,cx,rz,district.id);
     let type=program[h%program.length];
