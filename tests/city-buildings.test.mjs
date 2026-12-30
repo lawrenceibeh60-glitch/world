@@ -29,3 +29,24 @@ test("blueprint height is bounded and changes with parcel programme",()=>{
  const blocks=createCityBuildingBlueprint("futuristic",landmark,{x:0,y:70,z:0});
  assert.ok(Math.max(...blocks.map(b=>b.y))<=70+48+8);
 });
+test("park parcels produce bounded public-space geometry",()=>{
+ const plan=createCityPlan({x:0,z:0});
+ let parks=0;
+ for(const district of plan.districts){
+  const layout=createDistrictLayout(district,42);
+  for(const parcel of layout.parcels.filter(p=>p.type==="park")){
+   const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:70,z:parcel.bounds.z});
+   assert.ok(blocks&&blocks.length>30);
+   assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
+   assert.ok(blocks.every(b=>b.typeId.startsWith("earth:")));
+   parks++;
+  }
+ }
+ assert.ok(parks>0);
+});
+test("building shells include roof terraces and raised architectural crowns",()=>{
+ const district=createCityPlan({x:0,z:0}).districts.find(d=>d.id==="classical");
+ const parcel=createDistrictLayout(district,77).parcels.find(p=>p.type==="landmark");
+ const blocks=createCityBuildingBlueprint("classical",parcel,{x:0,y:64,z:0});
+ assert.ok(blocks.some(b=>b.y>=64+parcel.height+6));
+});
