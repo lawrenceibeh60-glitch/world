@@ -81,9 +81,9 @@ export function tickCityRoadJob(world,system,state){
    else if(cell.across===0&&cell.along%12<4)type="minecraft:white_concrete";
    target.setType(type);placed++;
    // Transit stops: raised platforms, lighting and a visible station marker.
-   if(cell.mode==="transit"&&edge&&cell.along%64===32){
+   if(cell.mode==="transit"&&cell.across===0&&cell.along%64===32){
     for(let offset=-2;offset<=2;offset++){
-     const platform=dim.getBlock({x:cell.x+(cell.across===0?offset:0),y,z:cell.z+(cell.across===0?0:offset)});
+     const platform=dim.getBlock({x:cell.x+(cell.axis==="z"?offset:0),y,z:cell.z+(cell.axis==="x"?offset:0)});
      if(platform&&platform.typeId==="minecraft:air"){platform.setType("minecraft:stone_bricks");placed++;}
     }
     const canopy=dim.getBlock({x:cell.x,y:y+3,z:cell.z});
