@@ -44,11 +44,13 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
   for(let x=0;x<width;x++)for(const z of [0,depth-1]){
    const door=parcel.type==="commercial"&&y<=3&&x>=Math.floor(width/2)-1&&x<=Math.floor(width/2);
    const window=(y%4===2)&&(x%4===1||x%4===2);
-   if(!door&&!window)add(blocks,seen,o.x+x,o.y+y,o.z+z,(x===0||x===width-1)?p.column:p.base);
+   if(window)add(blocks,seen,o.x+x,o.y+y,o.z+z,"minecraft:light_blue_stained_glass");
+   else if(!door)add(blocks,seen,o.x+x,o.y+y,o.z+z,(x===0||x===width-1)?p.column:p.base);
   }
   for(let z=1;z<depth-1;z++)for(const x of [0,width-1]){
    const window=(y%4===2)&&(z%4===1||z%4===2);
-   if(!window)add(blocks,seen,o.x+x,o.y+y,o.z+z,p.base);
+   if(window)add(blocks,seen,o.x+x,o.y+y,o.z+z,"minecraft:light_blue_stained_glass");
+   else add(blocks,seen,o.x+x,o.y+y,o.z+z,p.base);
   }
   if(y%5===0&&y<height){
    rectangle(blocks,seen,o,width,depth,y,p.slab);
