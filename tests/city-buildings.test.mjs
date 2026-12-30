@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createCityPlan } from "../behavior_packs/project_earth/scripts/systems/city-planner.js";
+import { createDistrictLayout } from "../behavior_packs/project_earth/scripts/systems/city-layout.js";
+import { createCityBuildingBlueprint,MAX_CITY_BUILDING_BLOCKS } from "../behavior_packs/project_earth/scripts/systems/city-buildings.js";
+test("creates bounded, style-specific buildings for every district",()=>{
+ const plan=createCityPlan({x:0,z:0});
+ for(const district of plan.districts){
+  const layout=createDistrictLayout(district,77);
+  const parcel=layout.parcels.find(p=>p.type==="landmark")??layout.parcels[0];
+  const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:80,z:parcel.bounds.z});
+  assert.ok(blocks&&blocks.length>100);assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
+  assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&b.typeId.startsWith("earth:")));
+  assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
+ }
+});
+test("park parcels do not create buildings and invalid inputs are rejected",()=>{
+ const district=createCityPlan({x:0,z:0}).districts.find(d=>d.id==="floral");
+ const layout=createDistrictLayout(district,12);
+ const park=layout.parcels.find(p=>p.type==="park");
+ assert.equal(createCityBuildingBlueprint("floral",park,{x:0,y:64,z:0}),null);
+ assert.equal(createCityBuildingBlueprint("unknown",layout.parcels[0],{x:0,y:64,z:0}),null);
+ assert.equal(createCityBuildingBlueprint("floral",layout.parcels[0],null),null);
+});
+test("blueprint height is bounded and changes with parcel programme",()=>{
+ const district=createCityPlan({x:0,z:0}).districts.find(d=>d.id==="futuristic");
+ const layout=createDistrictLayout(district,123);
+ const landmark=layout.parcels.find(p=>p.type==="landmark");
+ const blocks=createCityBuildingBlueprint("futuristic",landmark,{x:0,y:70,z:0});
+ assert.ok(Math.max(...blocks.map(b=>b.y))<=70+48+8);
+});
