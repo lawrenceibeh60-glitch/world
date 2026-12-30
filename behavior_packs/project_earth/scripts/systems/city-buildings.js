@@ -23,6 +23,17 @@ function parkBlueprint(p,parcel,o){
   for(let y=2;y<=5;y++)add(blocks,seen,o.x+gx,o.y+y,o.z+gz,p.column);
   for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.abs(x)+Math.abs(z)<=3)add(blocks,seen,o.x+gx+x,o.y+6,o.z+gz+z,p.trim);
  }
+ // Four block-built canopy trees establish a planted park layer.
+ for(const [tx,tz] of [[6,6],[w-7,6],[6,d-7],[w-7,d-7]]){
+  for(let y=1;y<=4;y++)add(blocks,seen,o.x+tx,o.y+y,o.z+tz,"minecraft:oak_log");
+  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){
+   if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<=4)add(blocks,seen,o.x+tx+dx,o.y+dy,o.z+tz+dz,"minecraft:oak_leaves");
+  }
+ }
+ // Low planted borders soften the promenade edges.
+ for(let x=2;x<w-2;x+=2)for(const z of [2,d-3]){
+  add(blocks,seen,o.x+x,o.y+2,o.z+z,"minecraft:azalea_leaves");
+ }
  // Four low pergola shelters frame the central promenade.
  for(const [px,pz] of [[2,midZ],[w-3,midZ],[midX,2],[midX,d-3]]){
   for(let y=2;y<=4;y++)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(blocks,seen,o.x+px+dx,o.y+y,o.z+pz+dz,p.column);
