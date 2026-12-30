@@ -53,9 +53,9 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
  rectangle(blocks,seen,o,width,depth,0,p.slab);
  for(let y=1;y<=height;y++){
   for(let x=0;x<width;x++)for(const z of [0,depth-1]){
-   const door=parcel.type==="commercial"&&y<=3&&x>=Math.floor(width/2)-1&&x<=Math.floor(width/2);
+   const door=y<=3&&x>=Math.floor(width/2)-1&&x<=Math.floor(width/2);
    const window=(y%4===2)&&(x%4===1||x%4===2);
-   if(window)add(blocks,seen,o.x+x,o.y+y,o.z+z,"minecraft:light_blue_stained_glass");
+   if(window)add(blocks,seen,o.x+x,o.y+y,o.z+z,"minecraft:light_blue_stained_glass_pane");
    else if(!door)add(blocks,seen,o.x+x,o.y+y,o.z+z,(x===0||x===width-1)?p.column:p.base);
   }
   for(let z=1;z<depth-1;z++)for(const x of [0,width-1]){
@@ -96,6 +96,41 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
    const [fx,fz]=spots[i];
    add(blocks,seen,o.x+fx,o.y+floor,o.z+fz,fixtures[i]);
   }
+ }
+ // Programme-specific street frontage: recessed entrance, glazed lobby and balconies.
+ // The two-block entrance is kept clear through the first three storeys.
+ for(let y=1;y<=3;y++)for(const x of [Math.floor(width/2)-1,Math.floor(width/2)]){
+  for(const z of [0,depth-1])add(blocks,seen,o.x+x,o.y+y,o.z+z,"minecraft:air");
+ }
+ // Interior stairwell: a compact, repeated stair stack gives each floor a readable route.
+ const stairX=width-3,stairZ=depth-3;
+ for(let floor=1;floor<height;floor+=5){
+  for(let step=0;step<4;step++){
+   const sy=floor+step;
+   if(sy<height)add(blocks,seen,o.x+stairX,o.y+sy,o.z+stairZ-step,"minecraft:stone_brick_stairs");
+  }
+ }
+ // Residential and commercial floors receive inset balconies and safe-looking rail lines.
+ if(parcel.type==="residential"||parcel.type==="commercial"){
+  for(let floor=5;floor<height;floor+=5){
+   const balconyY=floor+1;
+   for(let x=2;x<width-2;x++)add(blocks,seen,o.x+x,o.y+balconyY,o.z+1,p.slab);
+   for(let x=2;x<width-2;x++)add(blocks,seen,o.x+x,o.y+balconyY+1,o.z+1,"minecraft:iron_bars");
+   for(let x=2;x<width-2;x+=2)add(blocks,seen,o.x+x,o.y+balconyY+1,o.z+2,p.trim);
+  }
+ }
+ // Civic and landmark roofs gain a service core, while utility buildings gain visible plant.
+ if(["landmark","civic","utility"].includes(parcel.type)){
+  const roofY=height+3;
+  for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)
+   add(blocks,seen,o.x+x,o.y+roofY,o.z+z,p.base);
+  for(const [dx,dz] of [[-2,0],[2,0],[0,-2],[0,2]]){
+   add(blocks,seen,o.x+cx+dx,o.y+roofY+1,o.z+cz+dz,"minecraft:lightning_rod");
+  }
+ }
+ // Public-facing lobby lighting is repeated at ground level for legibility at night.
+ for(const x of [Math.floor(width/2)-2,Math.floor(width/2)+1]){
+  add(blocks,seen,o.x+x,o.y+4,o.z+1,"minecraft:lantern");
  }
  // Architectural corner piers and a continuous crown cornice.
  for(const [x,z] of [[1,1],[width-2,1],[1,depth-2],[width-2,depth-2]])
