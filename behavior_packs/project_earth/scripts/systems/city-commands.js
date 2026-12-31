@@ -9,61 +9,82 @@ function tell(player,message){player.sendMessage("[PROJECT EARTH] "+message);}
 function active(job){return job&&["running","paused"].includes(job.status);}
 function naturalTerrain(id){return ["minecraft:stone","minecraft:granite","minecraft:diorite","minecraft:andesite","minecraft:deepslate","minecraft:cobblestone","minecraft:dirt","minecraft:coarse_dirt","minecraft:grass_block","minecraft:gravel","minecraft:tuff","minecraft:calcite","minecraft:sandstone","minecraft:red_sandstone","minecraft:clay","minecraft:mud"].includes(id);}
 
+function runCityAction(player,action,world,system,state){
+ try{
+  const loc={x:Math.floor(player.location.x),y:Math.floor(player.location.y),z:Math.floor(player.location.z)};
+  if(action==="help"){
+   tell(player,"Commands: /earth:city start|status|plan|roads|buildings|pause|resume|cancel. Backup: !earth city start (or status).");return;
+  }
+  if(action==="plan"){
+   const plan=createCityPlan({x:loc.x,z:loc.z}),summary=summariseCityLayout(plan);
+   tell(player,"Metropolitan plan: "+plan.dimensions.width+" × "+plan.dimensions.depth+" blocks; "+plan.landArea.toLocaleString()+" ground blocks across six separate cities.");
+   for(const d of summary.districts)tell(player,d.id+": "+d.parcelCount+" planned parcels.");
+   tell(player,"Planning only: this command does not alter terrain.");return;
+  }
+  const road=state.cityRoadJob,buildings=state.cityBuildingJob;
+  if(action==="start"){
+   if(active(road)||active(buildings))return tell(player,"A metropolitan generation job is already active. Use city status, pause or resume.");
+   const seed=Date.now()>>>0,nextRoad=createRoadJob(loc,player.dimension.id,seed),nextBuildings=createCityBuildingJob(loc,player.dimension.id,player.id,seed);
+   if(!nextRoad||!nextBuildings)return tell(player,"Could not safely initialise both city generation passes.");
+   nextRoad.ownerId=player.id;state.cityRoadJob=nextRoad;state.cityBuildingJob=nextBuildings;
+   tell(player,"FULL METROPOLITAN GENERATION STARTED: road/transit foundations and all six city building districts are queued.");
+   tell(player,"Incremental budgets: "+CITY_ROAD_BLOCKS_PER_TICK+" road checks and "+CITY_BUILDING_BLOCKS_PER_TICK+" building blocks per tick. This is progressive generation, not an instant world fill.");
+   tell(player,"Keep the active work area loaded by travelling with the build. If a job pauses on an unloaded chunk, move near it and resume.");
+   tell(player,"Track progress with city status. Stop safely with city pause or city cancel.");return;
+  }
+  if(action==="status"){
+   tell(player,road?"Road/transit: "+road.status+" — "+road.placed+" placed, "+road.skipped+" skipped.":"Roads: no job.");
+   tell(player,buildings?"Six-city buildings: "+buildings.status+" — "+buildings.placed+" placed, "+buildings.skipped+" skipped; "+buildings.completedParcels+"/"+buildings.totalParcels+" parcels processed.":"Six-city buildings: no job.");return;
+  }
+  if(action==="pause"||action==="resume"||action==="cancel"){
+   const jobs=[road,buildings].filter(Boolean);if(!jobs.length)return tell(player,"There are no city jobs to manage.");
+   let changed=0;
+   for(const job of jobs){
+    if(action==="pause"&&job.status==="running"){job.status="paused";changed++;}
+    if(action==="resume"&&job.status==="paused"){job.status="running";changed++;}
+    if(action==="cancel"&&active(job)){job.status="cancelled";changed++;}
+   }
+   tell(player,changed?"City job control applied to "+changed+" job(s)."+(action==="cancel"?" Blocks already placed remain in the world.":""):"No matching jobs needed that action.");return;
+  }
+  if(action==="roads"){
+   if(active(road))return tell(player,"A road job is already active.");
+   const next=createRoadJob(loc,player.dimension.id,Date.now()>>>0);if(!next)return tell(player,"Could not create a safe city road job.");
+   next.ownerId=player.id;state.cityRoadJob=next;tell(player,"Started road and transit foundation generation. Use city status.");return;
+  }
+  if(action==="buildings"){
+   if(active(buildings))return tell(player,"A building job is already active.");
+   const next=createCityBuildingJob(loc,player.dimension.id,player.id,Date.now()>>>0);if(!next)return tell(player,"Could not create a safe building job.");
+   state.cityBuildingJob=next;tell(player,"Started terrain-anchored building generation. Use city status.");return;
+  }
+ }catch(error){tell(player,"City command failed safely: "+String(error));}
+}
+
 export function registerCityCommands(registry,world,system,state,commandTypes){
  registry.registerEnum("earth:city_action",["plan","start","roads","buildings","status","pause","resume","cancel"]);
  registry.registerCommand({name:"earth:city",description:"Plan and incrementally construct the six-city metropolitan region",permissionLevel:commandTypes.CustomCommandPermissionLevel.Any,mandatoryParameters:[{type:commandTypes.CustomCommandParamType.Enum,name:"earth:city_action"}]},(origin,args)=>{
   const player=origin.sourceEntity;if(!player||player.typeId!=="minecraft:player")return;
-  const action=args[0];
-  system.run(()=>{try{
-   const loc={x:Math.floor(player.location.x),y:Math.floor(player.location.y),z:Math.floor(player.location.z)};
-   if(action==="plan"){
-    const plan=createCityPlan({x:loc.x,z:loc.z});const summary=summariseCityLayout(plan);
-    tell(player,"Metropolitan plan: "+plan.dimensions.width+" × "+plan.dimensions.depth+" blocks; "+plan.landArea.toLocaleString()+" ground blocks across six separate cities.");
-    for(const d of summary.districts)tell(player,d.id+": "+d.parcelCount+" planned parcels.");
-    tell(player,"Planning only: this command does not alter terrain.");return;
-   }
-   const road=state.cityRoadJob,buildings=state.cityBuildingJob;
-   if(action==="start"){
-    if(active(road)||active(buildings))return tell(player,"A metropolitan generation job is already active. Use /earth:city status, /earth:city pause or /earth:city resume.");
-    const seed=Date.now()>>>0;
-    const nextRoad=createRoadJob(loc,player.dimension.id,seed);
-    const nextBuildings=createCityBuildingJob(loc,player.dimension.id,player.id,seed);
-    if(!nextRoad||!nextBuildings)return tell(player,"Could not safely initialise both city generation passes.");
-    nextRoad.ownerId=player.id;state.cityRoadJob=nextRoad;state.cityBuildingJob=nextBuildings;
-    tell(player,"FULL METROPOLITAN GENERATION STARTED: road/transit foundations and all six city building districts are queued.");
-    tell(player,"Both passes run incrementally at "+CITY_ROAD_BLOCKS_PER_TICK+" road checks and "+CITY_BUILDING_BLOCKS_PER_TICK+" building blocks per tick. This is progressive generation, not an instant world fill.");
-    tell(player,"Keep the target area and next work area loaded by travelling with the build. If a job pauses on an unloaded chunk, move near that area and use /earth:city resume.");
-    tell(player,"Track progress with /earth:city status. Stop safely with /earth:city pause or /earth:city cancel.");return;
-   }
-   if(action==="status"){
-    tell(player,road?"Road/transit: "+road.status+" — "+road.placed+" placed, "+road.skipped+" skipped.":"Roads: no job.");
-    tell(player,buildings?"Six-city buildings: "+buildings.status+" — "+buildings.placed+" placed, "+buildings.skipped+" skipped; "+buildings.completedParcels+"/"+buildings.totalParcels+" parcels processed.":"Six-city buildings: no job.");return;
-   }
-   if(action==="pause"||action==="resume"||action==="cancel"){
-    const jobs=[["roads",road],["buildings",buildings]].filter(([,j])=>j);
-    if(!jobs.length)return tell(player,"There are no city jobs to manage.");
-    let changed=0;
-    for(const [name,job] of jobs){
-     if(action==="pause"&&job.status==="running"){job.status="paused";changed++;}
-     if(action==="resume"&&job.status==="paused"){job.status="running";changed++;}
-     if(action==="cancel"&&active(job)){job.status="cancelled";changed++;}
-    }
-    tell(player,changed?("City job control applied to "+changed+" job(s)."+(action==="cancel"?" Blocks already placed remain in the world.":"")):"No matching jobs needed that action.");return;
-   }
-   if(action==="roads"){
-    if(active(road))return tell(player,"A road job is already active.");
-    const next=createRoadJob(loc,player.dimension.id,Date.now()>>>0);if(!next)return tell(player,"Could not create a safe city road job.");
-    next.ownerId=player.id;state.cityRoadJob=next;
-    tell(player,"Started road foundation generation. Up to "+CITY_ROAD_BLOCKS_PER_TICK+" block checks per tick; only air above solid ground is filled. Use /earth:city status.");return;
-   }
-   if(action==="buildings"){
-    if(active(buildings))return tell(player,"A building job is already active.");
-    const next=createCityBuildingJob(loc,player.dimension.id,player.id,Date.now()>>>0);if(!next)return tell(player,"Could not create a safe building job.");
-    state.cityBuildingJob=next;
-    tell(player,"Started terrain-anchored procedural building generation. It samples each parcel ground level and places bounded buildings in batches of "+CITY_BUILDING_BLOCKS_PER_TICK+" blocks per tick, never clearing occupied blocks. Use /earth:city status.");return;
-   }
-  }catch(error){tell(player,"City command failed safely: "+String(error));}});
+  system.run(()=>runCityAction(player,args[0],world,system,state));
  });
+}
+
+const CITY_CHAT_ACTIONS=new Set(["plan","start","roads","buildings","status","pause","resume","cancel"]);
+export function parseCityChatCommand(message){
+ const match=String(message??"").trim().match(/^!earth\\s+city(?:\\s+([a-z]+))?\\s*$/i);
+ if(!match)return null;
+ const action=(match[1]??"help").toLowerCase();
+ return CITY_CHAT_ACTIONS.has(action)?action:"help";
+}
+
+export function registerCityChatFallback(world,system,state){
+ const signal=world.beforeEvents?.chatSend;
+ if(!signal?.subscribe){console.warn("[PROJECT EARTH] Chat fallback unavailable: chatSend event missing.");return false;}
+ signal.subscribe(event=>{
+  const action=parseCityChatCommand(event.message);if(!action)return;
+  event.cancel=true;
+  const player=event.sender;
+  system.run(()=>runCityAction(player,action,world,system,state));
+ });
+ return true;
 }
 
 export function tickCityRoadJob(world,system,state){
