@@ -5,7 +5,7 @@ PROJECT EARTH is a large-scale **Minecraft Bedrock Edition for Android** civilis
 
 Players are the inhabitants. PROJECT EARTH does not simulate ambient citizens, citizen schedules, NPC wages or NPC social populations. Civilisation is driven by player-owned homes, businesses, communities, infrastructure, trade and governance.
 
-## Current milestone: 0.3.2 — texture integrity repair and player-first architectural foundation
+## Current milestone: 0.3.3 — command registration recovery and city chat fallback
 
 - Stable Script API entry point using @minecraft/server 2.12.0.
 - Player-owned 16×16 plot claims with server-side build/break protection, owner-only release, and per-plot trusted builders.

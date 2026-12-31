@@ -5,7 +5,7 @@ import { registerPropertySystem, registerPropertyCommands } from "./systems/prop
 import { registerConstructionCommands } from "./systems/construction.js";
 import { registerCityCommands, registerCityChatFallback, tickCityRoadJob, tickCityBuildingJob } from "./systems/city-commands.js";
 
-const PROJECT_VERSION = "0.3.2";
+const PROJECT_VERSION = "0.3.3";
 let worldState;
 
 function log(message) {
