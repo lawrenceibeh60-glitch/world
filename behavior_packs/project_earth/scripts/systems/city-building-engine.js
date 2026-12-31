@@ -13,7 +13,14 @@ export function createCityBuildingJob(origin, dimensionId, ownerId, seed=1) {
     completedParcels:0, totalParcels:buildingParcels({origin,seed:seed>>>0}).length, startedAt:Date.now(), updatedAt:Date.now() };
 }
 
+let parcelCacheKey = "";
+let parcelCache = [];
+let blueprintCacheKey = "";
+let blueprintCache = null;
+
 function buildingParcels(job) {
+  const key=[job.dimensionId,job.origin.x,job.origin.z,job.seed].join(":");
+  if (key===parcelCacheKey) return parcelCache;
   const plan=createCityPlan({x:job.origin.x,z:job.origin.z});
   const all=[];
   for (const district of plan.districts) {
@@ -28,7 +35,11 @@ function buildingParcels(job) {
     const bz=b.parcel.bounds.z+b.parcel.bounds.depth/2-job.origin.z;
     return (ax*ax+az*az)-(bx*bx+bz*bz);
   });
-  return all;
+  parcelCacheKey=key;
+  parcelCache=all;
+  blueprintCacheKey="";
+  blueprintCache=null;
+  return parcelCache;
 }
 
 export function getCityBuildingBatch(job, limit=CITY_BUILDING_BLOCKS_PER_TICK) {
@@ -41,8 +52,13 @@ export function getCityBuildingBatch(job, limit=CITY_BUILDING_BLOCKS_PER_TICK) {
   let currentDistrict=0;
   while (flatIndex<entries.length && blocks.length<limit) {
     const entry=entries[flatIndex];
-    const blueprint=createCityBuildingBlueprint(entry.districtId,entry.parcel,
-      {x:entry.parcel.bounds.x,y:job.origin.y,z:entry.parcel.bounds.z});
+    const blueprintKey=[job.dimensionId,job.seed,flatIndex,job.origin.y].join(":");
+    if (blueprintKey!==blueprintCacheKey) {
+      blueprintCache=createCityBuildingBlueprint(entry.districtId,entry.parcel,
+        {x:entry.parcel.bounds.x,y:job.origin.y,z:entry.parcel.bounds.z});
+      blueprintCacheKey=blueprintKey;
+    }
+    const blueprint=blueprintCache;
     if (!blueprint || blueprint.length===0) {
       flatIndex++; blockIndex=0; continue;
     }
