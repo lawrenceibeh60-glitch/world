@@ -96,7 +96,7 @@ export function registerConstructionCommands(registry, world, system, state, com
   registry.registerCommand({
     name:"earth:build",
     description:"Build a pavilion, house, shop or hall in your claimed plot",
-    permissionLevel:commandTypes.CustomCommandPermissionLevel.Any,
+    permissionLevel:commandTypes.CommandPermissionLevel.Any,
     mandatoryParameters:[
       {type:commandTypes.CustomCommandParamType.Enum,name:"earth:build_style"},
       {type:commandTypes.CustomCommandParamType.Enum,name:"earth:build_structure"}
