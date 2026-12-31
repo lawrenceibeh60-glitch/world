@@ -9,7 +9,7 @@ import { sanitiseCityBuildingJob } from "./city-building-engine.js";
 function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
-    projectVersion: "0.3.1",
+    projectVersion: "0.3.2",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     visitedRegions: {},

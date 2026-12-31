@@ -20,7 +20,7 @@ Never promote a feature to a stronger status without evidence.
 
 | Feature | Status | Evidence / limitation |
 |---|---|---|
-| Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests version 0.3.1 |
+| Behavior Pack and Resource Pack | IMPLEMENTED | BP/RP manifests version 0.3.2 |
 | Stable Script API dependency | IMPLEMENTED | @minecraft/server 2.12.0 |
 | Player ability controls | IMPLEMENTED | Existing prototype; in-game test pending |
 | Versioned persistent world state | IMPLEMENTED | Schema v4 |

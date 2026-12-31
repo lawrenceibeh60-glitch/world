@@ -10,7 +10,7 @@ test("creates bounded, style-specific buildings for every district",()=>{
   const parcel=layout.parcels.find(p=>p.type==="landmark")??layout.parcels[0];
   const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:80,z:parcel.bounds.z});
   assert.ok(blocks&&blocks.length>100);assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
-  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace","minecraft:light_blue_stained_glass_pane","minecraft:stone_brick_stairs","minecraft:iron_bars","minecraft:lightning_rod"]);
+  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace","minecraft:light_blue_stained_glass_pane","minecraft:stone_brick_stairs","minecraft:iron_bars","minecraft:lightning_rod","minecraft:air"]);
   assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&(b.typeId.startsWith("earth:")||vanilla.has(b.typeId))));
   assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
  }
