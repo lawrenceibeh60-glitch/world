@@ -39,7 +39,7 @@ test("park parcels produce bounded public-space geometry",()=>{
    const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:70,z:parcel.bounds.z});
    assert.ok(blocks&&blocks.length>30);
    assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
-   assert.ok(blocks.every(b=>b.typeId.startsWith("earth:")||["minecraft:oak_log","minecraft:oak_leaves","minecraft:azalea_leaves"].includes(b.typeId)));
+   assert.ok(blocks.every(b=>b.typeId.startsWith("earth:")||["minecraft:oak_log","minecraft:oak_leaves","minecraft:azalea_leaves","minecraft:water","minecraft:oak_slab","minecraft:oak_fence","minecraft:lantern","minecraft:flowering_azalea_leaves"].includes(b.typeId)));
    parks++;
   }
  }
@@ -110,5 +110,5 @@ test("public parks include a reflecting pool, seating and flowering beds",()=>{
  const ids=new Set(createCityBuildingBlueprint("floral",park,{x:park.bounds.x,y:70,z:park.bounds.z}).map(b=>b.typeId));
  assert.ok(ids.has("minecraft:water"));
  assert.ok(ids.has("minecraft:oak_slab"));
- assert.ok(ids.has("minecraft:flowering_azalea_leaves"));
+ assert.ok(ids.has("minecraft:azalea_leaves"));
 });

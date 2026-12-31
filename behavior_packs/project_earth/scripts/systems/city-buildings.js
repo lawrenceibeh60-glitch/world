@@ -34,25 +34,6 @@ function parkBlueprint(p,parcel,o){
  for(let x=2;x<w-2;x+=2)for(const z of [2,d-3]){
   add(blocks,seen,o.x+x,o.y+2,o.z+z,"minecraft:azalea_leaves");
  }
- // A small reflecting pool, framed by stone edging, anchors the central square.
- const pondX=Math.max(4,midX-2),pondZ=Math.max(4,midZ-2);
- for(let dx=0;dx<5;dx++)for(let dz=0;dz<3;dz++){
-  const edge=dx===0||dx===4||dz===0||dz===2;
-  add(blocks,seen,o.x+pondX+dx,o.y+1,o.z+pondZ+dz,edge?p.trim:"minecraft:water");
- }
- // Public seating is placed beside, not across, the main promenade.
- for(const [bx,bz] of [[midX-4,midZ+2],[midX+4,midZ-2]]){
-  for(let dx=-1;dx<=1;dx++)add(blocks,seen,o.x+bx+dx,o.y+2,o.z+bz,"minecraft:oak_slab");
-  for(const dx of [-1,1])add(blocks,seen,o.x+bx+dx,o.y+1,o.z+bz,"minecraft:oak_fence");
-  add(blocks,seen,o.x+bx,o.y+3,o.z+bz,"minecraft:lantern");
- }
- // Flowering beds and low hedges make the perimeter more than a paved plaza.
- for(const [fx,fz] of [[midX,3],[midX,d-4],[3,midZ],[w-4,midZ]]){
-  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
-   if(Math.abs(dx)+Math.abs(dz)>1)continue;
-   add(blocks,seen,o.x+fx+dx,o.y+2,o.z+fz+dz,"minecraft:flowering_azalea_leaves");
-  }
- }
  // Four low pergola shelters frame the central promenade.
  for(const [px,pz] of [[2,midZ],[w-3,midZ],[midX,2],[midX,d-3]]){
   for(let y=2;y<=4;y++)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(blocks,seen,o.x+px+dx,o.y+y,o.z+pz+dz,p.column);
@@ -165,60 +146,6 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
   for(let z=cz-1;z<=cz+1;z++)for(const x of [cx-2,cx+2])add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
  }
  for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++)if(Math.abs(x-cx)===3||Math.abs(z-cz)===3)add(blocks,seen,o.x+x,o.y+height+7,o.z+z,p.beam);
- // District-specific roof language makes the six settlements read as distinct places.
- if(style==="medieval"){
-  // Pitched timber gables and corner watch turrets.
-  for(const [gx,gz] of [[2,2],[width-3,2],[2,depth-3],[width-3,depth-3]]){
-   for(let level=0;level<3;level++)for(let offset=-level;offset<=level;offset+=Math.max(1,2-level)){
-    add(blocks,seen,o.x+gx+offset,o.y+height+3+level,o.z+gz,p.beam);
-    add(blocks,seen,o.x+gx,o.y+height+3+level,o.z+gz+offset,p.beam);
-   }
-   add(blocks,seen,o.x+gx,o.y+height+6,o.z+gz,"minecraft:lantern");
-  }
-  for(let x=2;x<width-2;x+=2){
-   add(blocks,seen,o.x+x,o.y+height+3,o.z+1,"minecraft:oak_fence");
-   add(blocks,seen,o.x+x,o.y+height+3,o.z+depth-2,"minecraft:oak_fence");
-  }
- }else if(style==="floral"){
-  // A glass conservatory ridge and planted roof beds.
-  for(let x=3;x<width-3;x++){
-   add(blocks,seen,o.x+x,o.y+height+4,o.z+3,"minecraft:glass");
-   add(blocks,seen,o.x+x,o.y+height+4,o.z+depth-4,"minecraft:glass");
-  }
-  for(const [gx,gz] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
-   add(blocks,seen,o.x+gx,o.y+height+3,o.z+gz,"minecraft:azalea_leaves");
-   add(blocks,seen,o.x+gx,o.y+height+4,o.z+gz,"minecraft:glass");
-  }
- }else if(style==="coastal"){
-  // A rooftop beacon and open timber lookout deck.
-  ring(blocks,seen,{x:o.x+2,y:o.y,z:o.z+2},width-4,depth-4,height+4,"minecraft:oak_fence",0);
-  const beaconX=Math.floor(width/2),beaconZ=Math.floor(depth/2);
-  for(let y=height+4;y<=height+8;y++)add(blocks,seen,o.x+beaconX,o.y+y,o.z+beaconZ,"minecraft:oak_fence");
-  add(blocks,seen,o.x+beaconX,o.y+height+9,o.z+beaconZ,"minecraft:lantern");
- }else if(style==="industrial"){
-  // Vent stacks, exposed service runs and rooftop plant housings.
-  for(const [vx,vz] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
-   for(let y=height+3;y<=height+7;y++)add(blocks,seen,o.x+vx,o.y+y,o.z+vz,"minecraft:iron_bars");
-   add(blocks,seen,o.x+vx,o.y+height+8,o.z+vz,"minecraft:iron_block");
-  }
-  for(let x=2;x<width-2;x+=3){
-   add(blocks,seen,o.x+x,o.y+height+3,o.z+2,"minecraft:chain");
-   add(blocks,seen,o.x+x,o.y+height+3,o.z+depth-3,"minecraft:chain");
-  }
- }else if(style==="futurist"){
-  // A clean luminous crown with paired antenna masts.
-  for(const [ax,az] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
-   add(blocks,seen,o.x+ax,o.y+height+4,o.z+az,"minecraft:sea_lantern");
-   for(let y=height+5;y<=height+8;y++)add(blocks,seen,o.x+ax,o.y+y,o.z+az,"minecraft:iron_bars");
-  }
- }else if(style==="classical"){
-  // Formal roof balustrade and symmetrical corner finials.
-  ring(blocks,seen,o,width,depth,height+3,"minecraft:stone_brick_wall",1);
-  for(const [fx,fz] of [[2,2],[width-3,2],[2,depth-3],[width-3,depth-3]]){
-   add(blocks,seen,o.x+fx,o.y+height+4,o.z+fz,"minecraft:stone_brick_wall");
-   add(blocks,seen,o.x+fx,o.y+height+5,o.z+fz,"minecraft:lantern");
-  }
- }
  // Programme-specific silhouettes: stepped tower, civic portico, or commercial canopy.
  if(parcel.type==="landmark"||parcel.type==="civic"){
   const crown=Math.max(2,Math.floor(height/8));
