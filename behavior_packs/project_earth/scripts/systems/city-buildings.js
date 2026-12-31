@@ -34,6 +34,25 @@ function parkBlueprint(p,parcel,o){
  for(let x=2;x<w-2;x+=2)for(const z of [2,d-3]){
   add(blocks,seen,o.x+x,o.y+2,o.z+z,"minecraft:azalea_leaves");
  }
+ // A small reflecting pool, framed by stone edging, anchors the central square.
+ const pondX=Math.max(4,midX-2),pondZ=Math.max(4,midZ-2);
+ for(let dx=0;dx<5;dx++)for(let dz=0;dz<3;dz++){
+  const edge=dx===0||dx===4||dz===0||dz===2;
+  add(blocks,seen,o.x+pondX+dx,o.y+1,o.z+pondZ+dz,edge?p.trim:"minecraft:water");
+ }
+ // Public seating is placed beside, not across, the main promenade.
+ for(const [bx,bz] of [[midX-4,midZ+2],[midX+4,midZ-2]]){
+  for(let dx=-1;dx<=1;dx++)add(blocks,seen,o.x+bx+dx,o.y+2,o.z+bz,"minecraft:oak_slab");
+  for(const dx of [-1,1])add(blocks,seen,o.x+bx+dx,o.y+1,o.z+bz,"minecraft:oak_fence");
+  add(blocks,seen,o.x+bx,o.y+3,o.z+bz,"minecraft:lantern");
+ }
+ // Flowering beds and low hedges make the perimeter more than a paved plaza.
+ for(const [fx,fz] of [[midX,3],[midX,d-4],[3,midZ],[w-4,midZ]]){
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+   if(Math.abs(dx)+Math.abs(dz)>1)continue;
+   add(blocks,seen,o.x+fx+dx,o.y+2,o.z+fz+dz,"minecraft:flowering_azalea_leaves");
+  }
+ }
  // Four low pergola shelters frame the central promenade.
  for(const [px,pz] of [[2,midZ],[w-3,midZ],[midX,2],[midX,d-3]]){
   for(let y=2;y<=4;y++)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(blocks,seen,o.x+px+dx,o.y+y,o.z+pz+dz,p.column);
