@@ -61,7 +61,7 @@ function runCityAction(player,action,world,system,state){
 
 export function registerCityCommands(registry,world,system,state,commandTypes){
  registry.registerEnum("earth:city_action",["plan","start","roads","buildings","status","pause","resume","cancel"]);
- registry.registerCommand({name:"earth:city",description:"Plan and incrementally construct the six-city metropolitan region",permissionLevel:commandTypes.CustomCommandPermissionLevel.Any,mandatoryParameters:[{type:commandTypes.CustomCommandParamType.Enum,name:"earth:city_action"}]},(origin,args)=>{
+ registry.registerCommand({name:"earth:city",description:"Plan and incrementally construct the six-city metropolitan region",permissionLevel:commandTypes.CommandPermissionLevel.Any,mandatoryParameters:[{type:commandTypes.CustomCommandParamType.Enum,name:"earth:city_action"}]},(origin,args)=>{
   const player=origin.sourceEntity;if(!player||player.typeId!=="minecraft:player")return;
   system.run(()=>runCityAction(player,args[0],world,system,state));
  });
