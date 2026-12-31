@@ -1,11 +1,11 @@
-import { system, world, CustomCommandParamType, CustomCommandPermissionLevel } from "@minecraft/server";
+import { system, world, CustomCommandParamType, CommandPermissionLevel } from "@minecraft/server";
 import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/world-state.js";
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
 import { registerConstructionCommands } from "./systems/construction.js";
 import { registerCityCommands, registerCityChatFallback, tickCityRoadJob, tickCityBuildingJob } from "./systems/city-commands.js";
 
-const PROJECT_VERSION = "0.3.3";
+const PROJECT_VERSION = "0.3.4";
 let worldState;
 
 function log(message) {
@@ -16,7 +16,7 @@ try {
   worldState = loadWorldState(world);
   system.beforeEvents.startup.subscribe((event) => {
     const registry = event.customCommandRegistry;
-    const types = { CustomCommandParamType, CustomCommandPermissionLevel };
+    const types = { CustomCommandParamType, CommandPermissionLevel };
     for (const [label, register] of [
       ["city", () => registerCityCommands(registry, world, system, worldState, types)],
       ["plot", () => registerPropertyCommands(registry, world, system, worldState, types)],
