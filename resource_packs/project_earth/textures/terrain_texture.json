@@ -1,0 +1,26 @@
+{
+  "num_mip_levels": 4,
+  "padding": 8,
+  "resource_pack_name": "project_earth",
+  "texture_data": {
+    "pe_future_panel": {
+      "textures": "textures/blocks/pe_future_panel"
+    },
+    "pe_medieval_stone": {
+      "textures": "textures/blocks/pe_medieval_stone"
+    },
+    "pe_floral_tile": {
+      "textures": "textures/blocks/pe_floral_tile"
+    },
+    "pe_classical_marble": {
+      "textures": "textures/blocks/pe_classical_marble"
+    },
+    "pe_coastal_timber": {
+      "textures": "textures/blocks/pe_coastal_timber"
+    },
+    "pe_industrial_steel": {
+      "textures": "textures/blocks/pe_industrial_steel"
+    }
+  },
+  "texture_name": "atlas.terrain"
+}

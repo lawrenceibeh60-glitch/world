@@ -69,7 +69,7 @@ export function registerCityCommands(registry,world,system,state,commandTypes){
 
 const CITY_CHAT_ACTIONS=new Set(["plan","start","roads","buildings","status","pause","resume","cancel"]);
 export function parseCityChatCommand(message){
- const match=String(message??"").trim().match(/^!earth\\s+city(?:\\s+([a-z]+))?\\s*$/i);
+ const match=String(message??"").trim().match(/^!earth\s+city(?:\s+([a-z]+))?\s*$/i);
  if(!match)return null;
  const action=(match[1]??"help").toLowerCase();
  return CITY_CHAT_ACTIONS.has(action)?action:"help";

@@ -3,7 +3,7 @@ import { loadWorldState, saveWorldState, recordPlayerRegion } from "./systems/wo
 import { registerSovereignControls, tickSovereignAbilities } from "./systems/sovereign.js";
 import { registerPropertySystem, registerPropertyCommands } from "./systems/property.js";
 import { registerConstructionCommands } from "./systems/construction.js";
-import { registerCityCommands, registerCityChatFallback, tickCityRoadJob, tickCityBuildingJob } from "./systems/city-commands.js";
+import { registerCityCommands, tickCityRoadJob, tickCityBuildingJob } from "./systems/city-commands.js";
 
 const PROJECT_VERSION = "0.3.2";
 let worldState;
@@ -15,27 +15,15 @@ function log(message) {
 try {
   worldState = loadWorldState(world);
   system.beforeEvents.startup.subscribe((event) => {
-    const registry = event.customCommandRegistry;
-    const types = { CustomCommandParamType, CustomCommandPermissionLevel };
-    for (const [label, register] of [
-      ["city", () => registerCityCommands(registry, world, system, worldState, types)],
-      ["plot", () => registerPropertyCommands(registry, world, system, worldState, types)],
-      ["construction", () => registerConstructionCommands(registry, world, system, worldState, types)]
-    ]) {
-      try {
-        register();
-        log(label + " commands registered.");
-      } catch (error) {
-        log(label + " command registration failed: " + String(error));
-      }
+    try {
+      registerPropertyCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
+      registerConstructionCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
+      registerCityCommands(event.customCommandRegistry, world, system, worldState, { CustomCommandParamType, CustomCommandPermissionLevel });
+      log("Player plot, construction and city commands registered.");
+    } catch (error) {
+      log("Plot command registration failed: " + String(error));
     }
   });
-  try {
-    registerCityChatFallback(world, system, worldState);
-    log("City chat fallback registered (!earth city start/status/etc.).");
-  } catch (error) {
-    log("City chat fallback registration failed: " + String(error));
-  }
   registerSovereignControls(world);
   registerPropertySystem(world, system, worldState);
   log("Player-first foundation initialised. Ambient citizen simulation is disabled.");
