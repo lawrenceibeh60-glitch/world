@@ -10,7 +10,7 @@ test("creates bounded, style-specific buildings for every district",()=>{
   const parcel=layout.parcels.find(p=>p.type==="landmark")??layout.parcels[0];
   const blocks=createCityBuildingBlueprint(district.id,parcel,{x:parcel.bounds.x,y:80,z:parcel.bounds.z});
   assert.ok(blocks&&blocks.length>100);assert.ok(blocks.length<=MAX_CITY_BUILDING_BLOCKS);
-  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace","minecraft:light_blue_stained_glass_pane","minecraft:stone_brick_stairs","minecraft:iron_bars","minecraft:lightning_rod","minecraft:air"]);
+  const vanilla=new Set(["minecraft:light_blue_stained_glass","minecraft:sea_lantern","minecraft:barrel","minecraft:bookshelf","minecraft:lantern","minecraft:crafting_table","minecraft:lectern","minecraft:furnace","minecraft:light_blue_stained_glass_pane","minecraft:stone_brick_stairs","minecraft:iron_bars","minecraft:lightning_rod","minecraft:air","minecraft:oak_fence","minecraft:glass","minecraft:flowering_azalea_leaves","minecraft:iron_bars","minecraft:iron_block","minecraft:chain","minecraft:stone_brick_wall"]);
   assert.ok(blocks.every(b=>Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&(b.typeId.startsWith("earth:")||vanilla.has(b.typeId))));
   assert.equal(new Set(blocks.map(b=>b.x+","+b.y+","+b.z)).size,blocks.length);
  }
@@ -85,4 +85,21 @@ test("detailed building pass adds glazed façades, circulation and programme roo
  const civic=createDistrictLayout(civicDistrict,77).parcels.find(p=>p.type==="civic");
  const civicIds=new Set(createCityBuildingBlueprint("classical",civic,{x:0,y:64,z:0}).map(b=>b.typeId));
  assert.ok(civicIds.has("minecraft:lightning_rod"));
+});
+
+test("each district gains its own recognisable roof vocabulary",()=>{
+ const plan=createCityPlan({x:0,z:0});
+ const expected={
+  futuristic:"minecraft:sea_lantern",
+  medieval:"minecraft:oak_fence",
+  floral:"minecraft:flowering_azalea_leaves",
+  classical:"minecraft:stone_brick_wall",
+  coastal:"minecraft:oak_fence",
+  industrial:"minecraft:iron_block"
+ };
+ for(const district of plan.districts){
+  const parcel=createDistrictLayout(district,77).parcels.find(p=>p.type==="landmark");
+  const ids=new Set(createCityBuildingBlueprint(district.id,parcel,{x:0,y:64,z:0}).map(b=>b.typeId));
+  assert.ok(ids.has(expected[district.id]),district.id+" roof signature missing");
+ }
 });
