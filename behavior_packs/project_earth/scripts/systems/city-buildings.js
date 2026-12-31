@@ -34,6 +34,22 @@ function parkBlueprint(p,parcel,o){
  for(let x=2;x<w-2;x+=2)for(const z of [2,d-3]){
   add(blocks,seen,o.x+x,o.y+2,o.z+z,"minecraft:azalea_leaves");
  }
+ // Reflecting pool with a stone rim, kept beside the central walking axes.
+ const pondX=Math.max(4,midX-3),pondZ=Math.max(4,midZ-3);
+ for(let dx=0;dx<5;dx++)for(let dz=0;dz<5;dz++){
+  const edge=dx===0||dx===4||dz===0||dz===4;
+  if(edge)add(blocks,seen,o.x+pondX+dx,o.y+2,o.z+pondZ+dz,p.trim);
+  else add(blocks,seen,o.x+pondX+dx,o.y+2,o.z+pondZ+dz,"minecraft:water");
+ }
+ // Benches and lanterns make the park usable after dark.
+ for(const [bx,bz] of [[midX-5,midZ+3],[midX+5,midZ-3]]){
+  for(let dx=-1;dx<=1;dx++)add(blocks,seen,o.x+bx+dx,o.y+2,o.z+bz,"minecraft:oak_slab");
+  for(const dx of [-1,1])add(blocks,seen,o.x+bx+dx,o.y+1,o.z+bz,"minecraft:oak_fence");
+  add(blocks,seen,o.x+bx,o.y+3,o.z+bz,"minecraft:lantern");
+ }
+ for(const [fx,fz] of [[midX,3],[midX,d-4],[3,midZ],[w-4,midZ]]){
+  add(blocks,seen,o.x+fx,o.y+2,o.z+fz,"minecraft:azalea_leaves");
+ }
  // Four low pergola shelters frame the central promenade.
  for(const [px,pz] of [[2,midZ],[w-3,midZ],[midX,2],[midX,d-3]]){
   for(let y=2;y<=4;y++)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(blocks,seen,o.x+px+dx,o.y+y,o.z+pz+dz,p.column);
@@ -146,6 +162,40 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
   for(let z=cz-1;z<=cz+1;z++)for(const x of [cx-2,cx+2])add(blocks,seen,o.x+x,o.y+y,o.z+z,p.column);
  }
  for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++)if(Math.abs(x-cx)===3||Math.abs(z-cz)===3)add(blocks,seen,o.x+x,o.y+height+7,o.z+z,p.beam);
+ // Each district receives a distinct roof silhouette and material language.
+ if(style==="medieval"){
+  for(const [gx,gz] of [[2,2],[width-3,2],[2,depth-3],[width-3,depth-3]]){
+   for(let level=0;level<3;level++)for(let offset=-level;offset<=level;offset++)add(blocks,seen,o.x+gx+offset,o.y+height+3+level,o.z+gz,p.beam);
+   add(blocks,seen,o.x+gx,o.y+height+6,o.z+gz,"minecraft:campfire");
+  }
+ }else if(style==="floral"){
+  for(let x=3;x<width-3;x++){
+   add(blocks,seen,o.x+x,o.y+height+4,o.z+3,"minecraft:glass");
+   add(blocks,seen,o.x+x,o.y+height+4,o.z+depth-4,"minecraft:glass");
+  }
+  for(const [gx,gz] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]])
+   add(blocks,seen,o.x+gx,o.y+height+3,o.z+gz,"minecraft:azalea_leaves");
+ }else if(style==="coastal"){
+  ring(blocks,seen,{x:o.x+2,y:o.y,z:o.z+2},width-4,depth-4,height+4,"minecraft:oak_fence");
+  const bx=Math.floor(width/2),bz=Math.floor(depth/2);
+  for(let y=height+4;y<=height+8;y++)add(blocks,seen,o.x+bx,o.y+y,o.z+bz,"minecraft:oak_fence");
+  add(blocks,seen,o.x+bx,o.y+height+9,o.z+bz,"minecraft:lantern");
+ }else if(style==="industrial"){
+  for(const [vx,vz] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
+   for(let y=height+3;y<=height+7;y++)add(blocks,seen,o.x+vx,o.y+y,o.z+vz,"minecraft:iron_bars");
+   add(blocks,seen,o.x+vx,o.y+height+8,o.z+vz,"minecraft:iron_block");
+  }
+  for(let x=2;x<width-2;x+=3)add(blocks,seen,o.x+x,o.y+height+3,o.z+2,"minecraft:chain");
+ }else if(style==="futurist"){
+  for(const [ax,az] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
+   add(blocks,seen,o.x+ax,o.y+height+4,o.z+az,"minecraft:sea_lantern");
+   for(let y=height+5;y<=height+8;y++)add(blocks,seen,o.x+ax,o.y+y,o.z+az,"minecraft:iron_bars");
+  }
+ }else if(style==="classical"){
+  ring(blocks,seen,o,width,depth,height+3,"minecraft:stone_brick_wall",1);
+  for(const [fx,fz] of [[2,2],[width-3,2],[2,depth-3],[width-3,depth-3]])
+   add(blocks,seen,o.x+fx,o.y+height+4,o.z+fz,"minecraft:lantern");
+ }
  // Programme-specific silhouettes: stepped tower, civic portico, or commercial canopy.
  if(parcel.type==="landmark"||parcel.type==="civic"){
   const crown=Math.max(2,Math.floor(height/8));
