@@ -77,7 +77,7 @@ export function registerPropertyCommands(registry, world, system, state, command
   registry.registerCommand({
     name: "earth:plot",
     description: "Manage your PROJECT EARTH plot and trusted builders",
-    permissionLevel: commandTypes.CustomCommandPermissionLevel.Any,
+    permissionLevel: commandTypes.CommandPermissionLevel.Any,
     mandatoryParameters: [{ type: commandTypes.CustomCommandParamType.Enum, name: "earth:plot_action" }],
     optionalParameters: [{ type: commandTypes.CustomCommandParamType.String, name: "playerName" }]
   }, (origin, args) => {
