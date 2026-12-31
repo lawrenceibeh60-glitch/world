@@ -13,6 +13,8 @@ const required = [
   "behavior_packs/project_earth/scripts/systems/civilisation-styles.js",
   "behavior_packs/project_earth/scripts/systems/sovereign.js",
   "behavior_packs/project_earth/scripts/systems/property.js",
+  "behavior_packs/project_earth/scripts/systems/city-commands.js",
+  "behavior_packs/project_earth/scripts/systems/construction.js",
   "resource_packs/project_earth/manifest.json",
   "resource_packs/project_earth/textures/terrain_texture.json",
   "resource_packs/project_earth/texts/languages.json",
@@ -70,6 +72,9 @@ const rp = await parseJson("resource_packs/project_earth/manifest.json");
 const terrain = await parseJson("resource_packs/project_earth/textures/terrain_texture.json");
 const languages = await parseJson("resource_packs/project_earth/texts/languages.json");
 const pkg = await parseJson("package.json");
+const mainScript = await readRequired("behavior_packs/project_earth/scripts/main.js");
+if (mainScript && (!mainScript.includes("CommandPermissionLevel") || mainScript.includes("CustomCommandPermissionLevel"))) errors.push("main.js must import the stable CommandPermissionLevel export; CustomCommandPermissionLevel is not an @minecraft/server export.");
+if (pkg?.version !== "0.3.4") errors.push("package.json version must match the 0.3.4 release.");
 if (bp) {
   if (bp.format_version !== 2) errors.push("Behavior Pack manifest format_version must be 2.");
   if (!bp.modules?.some((m) => m.type === "script" && m.entry === "scripts/main.js")) errors.push("Behavior Pack script module or entry point is missing.");
