@@ -187,7 +187,7 @@ export function createCityBuildingBlueprint(districtId,parcel,origin){
   }
   for(const [gx,gz] of [[3,3],[width-4,3],[3,depth-4],[width-4,depth-4]]){
    add(blocks,seen,o.x+gx,o.y+height+3,o.z+gz,"minecraft:azalea_leaves");
-   add(blocks,seen,o.x+gx,o.y+height+4,o.z+gz,"minecraft:flowering_azalea_leaves");
+   add(blocks,seen,o.x+gx,o.y+height+4,o.z+gz,"minecraft:glass");
   }
  }else if(style==="coastal"){
   // A rooftop beacon and open timber lookout deck.
